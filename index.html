@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <!-- Etiquetas de instalación Nativa (PWA) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="LoveLink">
+    <meta name="theme-color" content="#fce4ec">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="https://api.dicebear.com/7.x/shapes/svg?seed=LoveLink&backgroundColor=ec407a">
+    <link rel="icon" type="image/svg+xml" href="https://api.dicebear.com/7.x/shapes/svg?seed=LoveLink&backgroundColor=ec407a">
+
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap');
+      body { font-family: 'Comfortaa', cursive; background-color: #fce4ec; color: #5d4037; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+      .tarjeta { background: white; border-radius: 25px; padding: 30px; box-shadow: 0 10px 20px rgba(236, 64, 122, 0.15); text-align: center; max-width: 400px; width: 100%; margin-top: 10px; }
+      h1, h2, h3 { color: #ec407a; margin-bottom: 5px; }
+      p { font-size: 14px; color: #8d6e63; margin-bottom: 25px; }
+      .grid-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+      .btn-menu { background-color: #ffb74d; color: white; border: none; border-radius: 20px; padding: 20px 10px; font-size: 15px; font-family: 'Comfortaa', cursive; font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: transform 0.2s; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+      .btn-menu:hover { transform: scale(1.05); }
+      .btn-full { grid-column: span 2; background-color: #ec407a; }
+      .form-group { text-align: left; margin-bottom: 15px; }
+      label { font-size: 13px; font-weight: bold; color: #ec407a; display: block; margin-bottom: 5px; }
+      input, select, textarea { width: 100%; padding: 12px; border: 2px solid #f8bbd0; border-radius: 15px; font-family: 'Comfortaa', cursive; color: #5d4037; box-sizing: border-box; outline: none; }
+      input:focus, select:focus, textarea:focus { border-color: #ec407a; }
+      .btn-guardar { background-color: #81c784; color: white; border: none; border-radius: 20px; padding: 15px; width: 100%; font-size: 16px; font-family: 'Comfortaa', cursive; font-weight: bold; cursor: pointer; margin-top: 10px; }
+      .btn-guardar:disabled { background-color: #bcaaa4; cursor: not-allowed; }
+      .btn-volver { background-color: transparent; color: #8d6e63; border: none; margin-top: 15px; text-decoration: underline; font-family: 'Comfortaa', cursive; cursor: pointer; }
+      .pantalla { display: none; }
+      .activa { display: block; }
+      .grid-galeria { display: grid; gap: 15px; margin-top: 15px; text-align: left; }
+      .mini-tarjeta { background: #fffafb; border: 2px solid #f8bbd0; border-radius: 15px; padding: 15px; cursor: pointer; transition: transform 0.2s; }
+      .mini-tarjeta:hover { transform: scale(1.02); border-color: #ec407a; }
+      .mini-titulo { font-size: 16px; color: #ec407a; font-weight: bold; margin: 0 0 5px 0; }
+      .mini-tag { display: inline-block; background: #ffcc80; color: #5d4037; font-size: 11px; padding: 3px 8px; border-radius: 10px; margin-right: 5px; font-weight: bold; margin-bottom: 5px;}
+      .filtro-scroller { display: flex; overflow-x: auto; gap: 10px; padding-bottom: 10px; margin-top: 10px; }
+      .filtro-btn { background: #eeeeee; border: none; border-radius: 15px; padding: 8px 15px; font-family: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; color: #5d4037; }
+      .filtro-btn.activo { background: #ec407a; color: white; }
+      .avatar-container { text-align: center; margin-bottom: 20px; }
+      .avatar-img { width: 120px; height: 120px; border-radius: 50%; background-color: #fce4ec; border: 4px solid #ec407a; object-fit: cover; }
+      .lluvia-monedas { font-size: 50px; text-align: center; display: none; animation: saltar 1s ease-in-out infinite; }
+      @keyframes saltar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+      #toast { visibility: hidden; min-width: 250px; background-color: #81c784; color: white; text-align: center; border-radius: 20px; padding: 16px; position: fixed; z-index: 100; left: 50%; bottom: 30px; transform: translateX(-50%); font-size: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+      #toast.mostrar { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+      @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
+      @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+    </style>
+  </head>
+  <body>
+    <!-- MODALES Y NOTIFICACIONES -->
+    <div id="toast"></div>
+    
+    <div id="capa-modal" class="overlay-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(252, 228, 236, 0.85); z-index:9999; flex-direction:column; justify-content:center; align-items:center; backdrop-filter: blur(5px);">
+      <div class="caja-modal" style="background:white; border-radius:25px; padding:30px; text-align:center; max-width:300px; width:90%; box-shadow:0 10px 25px rgba(236,64,122,0.3); border:2px solid #f8bbd0;">
+        <h2 id="modal-titulo" style="color:#ec407a; margin-top:0; font-size:22px;">...</h2>
+        <p id="modal-mensaje" style="color:#8d6e63; font-size:15px; margin-bottom:20px; line-height:1.5;">...</p>
+        <button class="btn-guardar" id="btn-modal-confirmar" onclick="ejecutarModal()" style="width:100%; margin-bottom:10px;">Confirmar</button>
+        <button class="btn-volver" onclick="cerrarModal()" style="width:100%; margin-top:0; padding:10px; color:#bcaaa4;">Cancelar</button>
+      </div>
+    </div>
+
+    <div id="visor-imagenes" class="overlay-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:10000; flex-direction:column; justify-content:center; align-items:center;">
+      <span style="position:absolute; top:20px; right:25px; color:white; font-size:40px; font-weight:bold; cursor:pointer;" onclick="document.getElementById('visor-imagenes').style.display='none'">&times;</span>
+      <img id="img-visor" src="" style="max-width:95%; max-height:80%; border-radius:15px; object-fit:contain;">
+    </div>
+
+    <!-- PANTALLA LOGIN -->
+    <div id="pantalla-login" class="tarjeta pantalla activa">
+      <h1>💖 LoveLink</h1>
+      <p>Tu espacio privado y seguro</p>
+      <div class="form-group" style="text-align: center;">
+        <label style="text-align: left;">Tu apodo</label>
+        <input type="text" id="login-usuario" placeholder="Ej. Nax">
+      </div>
+      <div class="form-group" style="text-align: center;">
+        <label style="text-align: left;">Tu PIN Secreto (4 dígitos)</label>
+        <input type="password" id="login-pin" maxlength="4" pattern="\d{4}" placeholder="****" style="text-align:center; font-size:24px; letter-spacing: 15px;">
+      </div>
+      <div class="form-group" id="zona-pareja-login">
+        <label>¿Con quién juegas? (Solo si es tu primera vez)</label>
+        <input type="text" id="login-pareja" placeholder="Ej. Mi amor">
+      </div>
+      <button class="btn-guardar" id="btnLogin" style="background-color: #ec407a;" onclick="ejecutarLogin()">Entrar 🚀</button>
+    </div>
+
+    <!-- PANTALLA MENÚ -->
+    <div id="pantalla-menu" class="tarjeta pantalla">
+      <h1>💖 LoveLink</h1>
+      <p>Nuestro espacio privado</p>
+      
+      <div style="display: flex; justify-content: center; gap: 15px; margin-bottom: 20px; align-items:center;">
+        <div style="background:#ffcc80; padding:10px 15px; border-radius:20px; font-weight:bold; color:#e65100; font-size:14px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);" title="Racha de Confesionario">
+           🔥 <span id="txt-racha">0</span>
+        </div>
+        <button class="btn-guardar" style="background-color: #ba68c8; width: auto; padding: 10px 20px; margin-top: 0;" onclick="abrirPerfil()">👤 Mi Perfil</button>
+        <button id="btn-campanita" class="btn-guardar" style="background-color: #e0e0e0; width: auto; padding: 10px 20px; margin-top: 0; position: relative;" onclick="abrirPerfil()">
+          🔔<span id="indicador-noti" style="display:none; position:absolute; top:-5px; right:-5px; background:#ec407a; color:white; border-radius:50%; width:20px; height:20px; font-size:12px; line-height:20px; font-weight:bold;">!</span>
+        </button>
+      </div>
+      
+      <div class="grid-menu">
+        <button class="btn-menu" style="background-color: #e57373;" onclick="cambiarPantalla('pantalla-wishlist-menu')">🎁<span>Wishlist</span></button>
+        <button class="btn-menu" style="background-color: #ba68c8;" onclick="cambiarPantalla('pantalla-pelis-menu')">🍿<span>Cartelera</span></button>
+        <button class="btn-menu" style="background-color: #4fc3f7;" onclick="cambiarPantalla('pantalla-lugares-menu')">🗺️<span>Lugares</span></button>
+        <button class="btn-menu" style="background-color: #81c784;" onclick="if(checkPareja()) cambiarPantalla('pantalla-preguntas-menu')">❓<span>Preguntas</span></button>
+        <button class="btn-menu" style="background-color: #ce93d8;" onclick="cambiarPantalla('pantalla-playlist-menu')">🎵<span>Playlist</span></button>
+        <button class="btn-menu" style="background-color: #ec407a;" onclick="prepararApuesta()">🎲<span>Apuestas</span></button>
+        <button class="btn-menu btn-full" style="background-color: #ffb74d;" onclick="abrirTiendaCupones()">🎟️<span>Tienda de Cupones</span></button>
+        <button class="btn-menu btn-full" style="background-color: #1e88e5; margin-top:0;" onclick="abrirRewind()">⏪<span>LoveLink Rewind</span></button>
+      </div>
+    </div>
+
+    <!-- PANTALLA REWIND -->
+    <div id="pantalla-rewind" class="tarjeta pantalla">
+      <h2>⏪ LoveLink Rewind</h2>
+      <p>Un vistazo a nuestra historia</p>
+      <div id="rewind-cargando" style="font-size:40px; animation:saltar 1s infinite;">⏳</div>
+      <div id="rewind-contenido" style="display:none; text-align:left;"></div>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-menu')">Regresar</button>
+    </div>
+
+    <!-- PANTALLA PERFIL -->
+    <div id="pantalla-perfil" class="tarjeta pantalla">
+      <h2>👤 Mi Perfil</h2>
+      <div class="avatar-container">
+        <img id="avatar-img" class="avatar-img" src="" alt="Avatar">
+        <h3 id="perfil-nombre" style="color: #ec407a; margin: 10px 0 5px 0;">Cargando...</h3>
+        <p style="margin: 0; font-size: 12px; cursor: pointer; text-decoration: underline;" onclick="abrirEdicionPerfil()">Editar perfil ✏️</p>
+      </div>
+      <div id="centro-notificaciones" style="background:#fffafb; border:2px dashed #f8bbd0; border-radius:15px; padding:15px; text-align:left; margin-bottom:15px;">
+         <h4 style="color:#ba68c8; margin-top:0; text-align:center;">🔔 Novedades</h4>
+         <div id="lista-notificaciones" style="font-size:13px; color:#5d4037;">Cargando...</div>
+      </div>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-menu')">Regresar</button>
+    </div>
+
+    <!-- PANTALLA EDICIÓN PERFIL -->
+    <div id="pantalla-editar-perfil" class="tarjeta pantalla">
+      <h2>✨ Tu Perfil</h2>
+      <p>Configura tu usuario para esta app</p>
+      <div class="avatar-container">
+        <img id="avatar-preview" class="avatar-img" src="https://api.dicebear.com/7.x/lorelei/svg?seed=Nax&backgroundColor=f8bbd0" alt="Avatar Preview">
+      </div>
+      <div class="form-group">
+        <label>¿Cuál es tu apodo?</label>
+        <input type="text" id="input-usuario" placeholder="Ej. Nax" minlength="3" maxlength="30">
+      </div>
+      <div class="form-group">
+        <label>¿Con quién juegas? (Su apodo)</label>
+        <input type="text" id="input-pareja" placeholder="Ej. Mi amor (Opcional por ahora)" maxlength="30">
+      </div>
+      <div class="form-group">
+        <label>Sube tu foto de perfil</label>
+        <input type="file" id="input-foto-perfil" accept="image/*" onchange="procesarFotoLocal(this, 'avatar-preview')">
+        <input type="hidden" id="hidden-avatar-url" value="">
+      </div>
+      <button class="btn-guardar" id="btnGuardarPerfil" onclick="guardarPerfil()">Guardar Perfil 💾</button>
+      <button class="btn-volver" id="btn-cancelar-perfil" onclick="cambiarPantalla('pantalla-perfil')">Cancelar</button>
+    </div>
+
+    <!-- MODULO: WISHLIST -->
+    <div id="pantalla-wishlist-menu" class="tarjeta pantalla">
+      <h2>🎁 Wishlist</h2>
+      <p>Lo que me gustaría tener</p>
+      <button class="btn-guardar" style="background-color: #e57373; margin-bottom: 10px;" onclick="cambiarPantalla('pantalla-agregar-wishlist')">➕ Agregar Antojo</button>
+      <button class="btn-guardar" style="background-color: #4fc3f7; margin-bottom: 10px;" onclick="cargarWishlist('mi')">👀 Ver mi Wishlist</button>
+      <button class="btn-guardar" style="background-color: #ba68c8; margin-bottom: 10px;" onclick="cargarWishlist('pareja')">🕵️‍♀️ Ver Wishlist de mi Pareja</button>
+      <button class="btn-guardar" style="background-color: #81c784; margin-bottom: 10px;" onclick="cargarWishlist('compras')">🛍️ Mis Compras (Sorpresas)</button>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-menu')">Regresar</button>
+    </div>
+    <div id="pantalla-agregar-wishlist" class="tarjeta pantalla">
+      <h2>➕ Nuevo Antojo</h2>
+      <div class="form-group"><label>¿Qué es?</label><textarea id="wish-desc" rows="3" placeholder="Ej. El termo rosa de gatitos..."></textarea></div>
+      <div class="form-group"><label>Link (Opcional)</label><input type="text" id="wish-link" placeholder="Liga de Amazon, MercadoLibre..."></div>
+      <div class="form-group"><label>Rango de precio (Opcional)</label><input type="text" id="wish-precio" placeholder="Ej. $300 - $500"></div>
+      <div class="form-group">
+        <label>Visibilidad</label>
+        <select id="wish-vis"><option value="Público">Público (Para que lo vea 👀)</option><option value="Invisible">Invisible (Solo para mí 🔒)</option></select>
+      </div>
+      <div class="form-group">
+        <label>Sube una foto (Opcional)</label>
+        <input type="file" id="input-foto-wish" accept="image/*" onchange="procesarFotoLocal(this, 'wish-preview')">
+        <div style="text-align:center; margin-top:10px;"><img id="wish-preview" style="max-width:100%; border-radius:15px; display:none;"></div>
+      </div>
+      <button class="btn-guardar" id="btnGuardarWish" onclick="enviarWishlist()">Guardar a la lista</button>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-wishlist-menu')">Cancelar</button>
+    </div>
+    <div id="pantalla-ver-wishlist" class="tarjeta pantalla">
+      <h2 id="titulo-wishlist-view">👀 Wishlist</h2>
+      <div id="contenedorWishlist" class="grid-galeria"></div>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-wishlist-menu')">Regresar</button>
+    </div>
+
+    <!-- MODULO: PELIS Y SERIES -->
+    <div id="pantalla-pelis-menu" class="tarjeta pantalla">
+      <h2>🍿 Cartelera</h2>
+      <p>¿Qué vamos a ver hoy?</p>
+      <button class="btn-guardar" style="background-color: #ffb74d; margin-bottom: 10px;" onclick="cambiarPantalla('pantalla-agregar-peli')">➕ Agregar a la lista</button>
+      <button class="btn-guardar" style="background-color: #4fc3f7; margin-bottom: 10px;" onclick="cargarPelis('por_ver')">👀 Lista por ver</button>
+      <button class="btn-guardar" style="background-color: #ba68c8; margin-bottom: 10px;" onclick="cargarPelis('vistas')">⭐ Ya vistas y Reseñas</button>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-menu')">Regresar</button>
+    </div>
+    <div id="pantalla-agregar-peli" class="tarjeta pantalla">
+      <h2>➕ Nueva Recomendación</h2>
+      <div class="form-group"><label>Título</label><input type="text" id="titulo-peli" placeholder="Ej. Shrek 2"></div>
+      <div class="form-group">
+        <label>Categoría</label>
+        <select id="categoria-peli"><option value="Película">Película</option><option value="Serie Corta">Serie Corta</option><option value="Serie Larga">Serie Larga</option><option value="Anime">Anime</option><option value="Documental">Documental</option></select>
+      </div>
+      <div class="form-group">
+        <label>Género</label>
+        <select id="genero-peli"><option value="Comedia">Comedia</option><option value="Romance">Romántico</option><option value="Terror">Terror / Suspenso</option><option value="Acción">Acción / Sci-Fi</option><option value="Drama">Drama</option><option value="Reality">Reality / TV Show</option></select>
+      </div>
+      <div class="form-group">
+        <label>Plataforma</label>
+        <select id="plataforma-peli"><option value="Netflix">Netflix</option><option value="Prime">Prime Video</option><option value="Max">Max</option><option value="Disney+">Disney+</option><option value="CrunchyRoll">CrunchyRoll</option><option value="YouTube">YouTube</option><option value="Pirata">No sé, ¿Cuevana?</option></select>
+      </div>
+      <div class="form-group"><label>Link del Trailer (Opcional)</label><input type="text" id="link-peli" placeholder="Pega la liga aquí"></div>
+      <button class="btn-guardar" id="btnGuardarPeli" style="background-color: #ba68c8;" onclick="enviarPeli()">Guardar en la lista</button>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-pelis-menu')">Cancelar</button>
+    </div>
+    <div id="pantalla-ver-pelis" class="tarjeta pantalla">
+      <h2 id="titulo-pelis-view">👀 Cartelera</h2>
+      <div id="filtros-pelis" style="background:#fffafb; padding:15px; border-radius:15px; margin-bottom:15px; border:2px dashed #90caf9; display:none;">
+        <div class="form-group" style="margin-bottom:10px;"><select id="filtro-cat-pelis" onchange="renderizarPelis()"><option value="Todas">Cualquier formato</option><option value="Película">Película</option><option value="Serie Corta">Serie Corta</option><option value="Serie Larga">Serie Larga</option><option value="Anime">Anime</option><option value="Documental">Documental</option></select></div>
+        <div class="form-group" style="margin-bottom:10px;"><select id="filtro-gen-pelis" onchange="renderizarPelis()"><option value="Todos">Cualquier género</option><option value="Comedia">Comedia</option><option value="Romance">Romántico</option><option value="Terror">Terror / Suspenso</option><option value="Acción">Acción / Sci-Fi</option><option value="Drama">Drama</option><option value="Reality">Reality / TV Show</option></select></div>
+        <div class="form-group" style="margin-bottom:10px;"><select id="filtro-plat-pelis" onchange="renderizarPelis()"><option value="Todas">Cualquier plataforma</option><option value="Netflix">Netflix</option><option value="Prime">Prime Video</option><option value="Max">Max</option><option value="Disney+">Disney+</option><option value="CrunchyRoll">CrunchyRoll</option><option value="YouTube">YouTube</option><option value="Pirata">No sé, ¿Cuevana?</option></select></div>
+        <button class="btn-guardar" style="background-color: #ba68c8; padding:10px; margin-top:5px;" onclick="tirarDadoPelis()">🎲 Elegir al azar</button>
+      </div>
+      <div id="contenedorPelis" class="grid-galeria"></div>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-pelis-menu')">Regresar</button>
+    </div>
+    <div id="pantalla-evaluar-peli" class="tarjeta pantalla">
+      <h2>⭐ ¿Qué les pareció?</h2>
+      <h3 id="eval-peli-titulo">...</h3>
+      <input type="hidden" id="eval-peli-id">
+      <div class="form-group">
+        <label>Calificación</label>
+        <select id="eval-peli-estrellas"><option value="⭐⭐⭐⭐⭐">⭐⭐⭐⭐⭐ ¡Obra maestra!</option><option value="⭐⭐⭐⭐">⭐⭐⭐⭐ Muy buena</option><option value="⭐⭐⭐">⭐⭐⭐ Palomera</option><option value="⭐⭐">⭐⭐ Mhe...</option><option value="⭐">⭐ Pésima</option></select>
+      </div>
+      <div class="form-group"><label>Reseña</label><textarea id="eval-peli-resena" rows="3" placeholder="Escribe aquí qué les pareció..."></textarea></div>
+      <button class="btn-guardar" style="background-color: #ba68c8;" onclick="guardarEvaluacionPeli()">Guardar Reseña</button>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-ver-pelis')">Cancelar</button>
+    </div>
+
+    <!-- MODULO: CUPONES -->
+    <div id="pantalla-cupones-menu" class="tarjeta pantalla">
+      <h2>🎟️ Tienda de Cupones</h2>
+      <p>Canjea tus monedas o crea un regalo</p>
+      <p style="font-weight:bold; color:#ec407a;">Mis monedas: <span id="txt-mis-monedas">...</span> 🪙</p>
+      <button class="btn-guardar" style="background-color: #ba68c8; margin-bottom: 10px;" onclick="prepararCrearCupon()">➕ Crear un Cupón</button>
+      <div id="contenedorCupones" class="grid-galeria"></div>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-menu')">Regresar</button>
+    </div>
+    <div id="pantalla-crear-cupon" class="tarjeta pantalla">
+      <h2>➕ Nuevo Cupón</h2>
+      <div class="form-group"><label>¿Qué ofreces?</label><input type="text" id="titulo-cupon" placeholder="Ej. Un masaje de 15 min"></div>
+      <div class="form-group"><label>Costo en Monedas</label><input type="number" id="costo-cupon" value="10" step="5" min="5"></div>
+      <button class="btn-guardar" id="btnGuardarCupon" onclick="enviarCupon()">Publicar Cupón</button>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-cupones-menu')">Cancelar</button>
+    </div>
+
+    <!-- MODULO: LUGARES -->
+    <div id="pantalla-lugares-menu" class="tarjeta pantalla">
+      <h2>🗺️ El Mapa del Amor</h2>
+      <p>¿Qué plan traemos hoy?</p>
+      <button class="btn-guardar" style="background-color: #ffb74d; margin-bottom: 10px;" onclick="cambiarPantalla('pantalla-lugares')">📍 Poner en el radar</button>
+      <button class="btn-guardar" style="background-color: #4fc3f7; margin-bottom: 10px;" onclick="abrirGaleria()">👀 Ver nuestra colección</button>
+      <button class="btn-guardar" style="background-color: #ba68c8; margin-bottom: 10px;" onclick="prepararDado()">🎲 ¿A dónde me vas a llevar? 😏</button>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-menu')">Regresar</button>
+    </div>
+    <div id="pantalla-lugares" class="tarjeta pantalla">
+      <h2>🗺️ Nuevo Lugar</h2>
+      <div class="form-group"><label>Nombre del lugar</label><input type="text" id="nombreLugar"></div>
+      <div class="form-group">
+        <label>Categoría</label>
+        <select id="categoriaLugar"><option value="Restaurante">Restaurante</option><option value="Cafetería">Cafetería</option><option value="Bar">Bar / Cervecería</option><option value="Cabañas">Cabañas / Viaje</option><option value="Actividad">Actividad / Museo</option><option value="Otro">Otro</option></select>
+      </div>
+      <div class="form-group"><label>Ubicación General</label><select id="tipoZona" onchange="actualizarZonas()"><option value="CDMX">CDMX</option><option value="Otro">Otro estado</option></select></div>
+      <div class="form-group"><label>Delegación / Estado</label><select id="zonaLugar"></select></div>
+      <div class="form-group"><label>Link de Insta/TikTok (Opcional)</label><input type="text" id="urlRedLugar"></div>
+      <div class="form-group"><label>Link de Maps (Opcional)</label><input type="text" id="urlMapsLugar"></div>
+      <button class="btn-guardar" id="btnGuardarLugar" onclick="enviarLugar()">Guardar Lugar</button>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-lugares-menu')">Cancelar</button>
+    </div>
+    <div id="pantalla-galeria" class="tarjeta pantalla">
+      <h2>👀 Nuestra Colección</h2>
+      <div class="form-group" style="margin-bottom: 5px;">
+        <input type="text" id="filtroBuscadorGaleria" placeholder="Buscar..." onkeyup="renderizarGaleria()" style="margin-bottom: 10px;">
+        <select id="filtroEstatusGaleria" onchange="renderizarGaleria()" style="margin-bottom: 10px;"><option value="Ambos">Todos (Visitados y Pendientes)</option><option value="Por visitar">Solo pendientes</option><option value="Visitado">Ya visitados</option></select>
+        <select id="filtroTipoZonaGaleria" onchange="actualizarZonasGaleria()" style="margin-bottom: 10px;"><option value="CDMX">CDMX</option><option value="Otro">Otro estado</option></select>
+        <select id="filtroZonaGaleria" onchange="renderizarGaleria()"></select>
+      </div>
+      <div class="filtro-scroller" id="contenedorFiltros">
+        <button class="filtro-btn activo" onclick="filtrarCategoria('Todas', this)">Todas</button>
+        <button class="filtro-btn" onclick="filtrarCategoria('Restaurante', this)">Restaurante</button>
+        <button class="filtro-btn" onclick="filtrarCategoria('Cafetería', this)">Cafetería</button>
+        <button class="filtro-btn" onclick="filtrarCategoria('Bar', this)">Bar</button>
+        <button class="filtro-btn" onclick="filtrarCategoria('Cabañas', this)">Cabañas</button>
+        <button class="filtro-btn" onclick="filtrarCategoria('Actividad', this)">Actividad</button>
+        <button class="filtro-btn" onclick="filtrarCategoria('Otro', this)">Otro</button>
+      </div>
+      <div id="estadoCarga" style="color: #ec407a; font-size: 14px; margin-top: 15px;">Cargando lugares...</div>
+      <div id="contenedorLugares" class="grid-galeria"></div>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-lugares-menu')">Regresar</button>
+    </div>
+    <div id="pantalla-evaluar-lugar" class="tarjeta pantalla">
+      <h2>⭐ ¿Qué tal estuvo?</h2>
+      <h3 id="eval-lugar-nombre">...</h3>
+      <input type="hidden" id="eval-lugar-id">
+      <div class="form-group"><label>Calificación</label><select id="eval-lugar-estrellas"><option value="⭐⭐⭐⭐⭐">⭐⭐⭐⭐⭐ ¡Increíble!</option><option value="⭐⭐⭐⭐">⭐⭐⭐⭐ Muy bueno</option><option value="⭐⭐⭐">⭐⭐⭐ Normalito</option><option value="⭐⭐">⭐⭐ Mhe...</option><option value="⭐">⭐ No vuelvo</option></select></div>
+      <div class="form-group"><label>Opinión / Reseña</label><textarea id="eval-lugar-resena" rows="3"></textarea></div>
+      <div class="form-group"><label>Tags (Separados por coma)</label><input type="text" id="eval-lugar-tags" placeholder="Ej. chilaquiles, terraza"></div>
+      <div class="form-group"><label>Sube una foto (Opcional)</label><input type="file" id="input-foto-lugar" accept="image/*" onchange="procesarFotoLocal(this, 'lugar-preview')"><div style="text-align:center; margin-top:10px;"><img id="lugar-preview" style="max-width:100%; border-radius:15px; display:none;"></div></div>
+      <button class="btn-guardar" id="btnGuardarEvalLugar" style="background-color: #ba68c8;" onclick="guardarEvaluacionLugar()">Guardar Recuerdo</button>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-galeria')">Cancelar</button>
+    </div>
+    <div id="pantalla-detalle-lugar" class="tarjeta pantalla">
+      <h2 id="det-lugar-nombre" style="margin-bottom:5px;">...</h2>
+      <span id="det-lugar-tags" class="mini-tag" style="background:#e1bee7; color:#4a148c;"></span>
+      <div style="text-align:center; margin: 15px 0;"><img id="det-lugar-img" src="" style="width:100%; height:200px; object-fit:cover; border-radius:15px; cursor:pointer; display:none;" onclick="abrirVisorImagen(this.src)"><p id="hint-foto" style="font-size:11px; color:#8d6e63; margin-top:5px; display:none;">Toca la foto para ampliarla 🔍</p></div>
+      <p id="det-lugar-estrellas" style="font-size:22px; margin:5px 0;"></p>
+      <div id="det-lugar-historial" style="background:#fffafb; padding:15px; border-radius:10px; text-align:left; font-size:13px; color:#5d4037; white-space: pre-wrap; margin-bottom:15px; border:1px solid #f8bbd0;"></div>
+      <div class="form-group" id="zona-nuevo-comentario" style="display:none; text-align:left;">
+        <label>Agregar nueva visita:</label><textarea id="input-nuevo-comentario-lugar" rows="2"></textarea>
+        <label style="margin-top:10px;">Subir otra foto (Opcional):</label><input type="file" id="input-nueva-foto-lugar" accept="image/*" onchange="procesarFotoLocal(this, 'nueva-foto-preview')"><img id="nueva-foto-preview" style="max-width:100px; border-radius:10px; display:none; margin-top:5px;">
+        <button class="btn-guardar" id="btnGuardarComentarioLugar" style="background-color:#4fc3f7; padding:10px; margin-top:5px;" onclick="agregarComentarioLugar()">Agregar nota 📝</button>
+      </div>
+      <input type="hidden" id="hidden-detalle-lugar-id">
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-galeria')">Regresar</button>
+    </div>
+    <div id="pantalla-dado-filtro" class="tarjeta pantalla">
+       <h2>🎲 Preparando el Dado</h2>
+       <div class="form-group"><label>¿Qué tipo de lugar?</label><select id="estatusLugarDado"><option value="Cualquiera">¡Lo que sea!</option><option value="Por visitar">Lugares nuevos (Por visitar)</option><option value="Visitado">Lugares que ya conocemos</option></select></div>
+       <div class="form-group"><label>¿Qué se nos antoja?</label><select id="categoriaLugarDado"><option value="Cualquiera">¡Lo que sea!</option><option value="Restaurante">Restaurante</option><option value="Cafetería">Cafetería</option><option value="Bar">Bar / Cervecería</option><option value="Cabañas">Cabañas / Viaje</option><option value="Actividad">Actividad / Museo</option><option value="Otro">Otro</option></select></div>
+       <div class="form-group"><label>Estrellas (Si ya fuimos)</label><select id="estrellasLugarDado"><option value="Cualquiera">Cualquiera</option><option value="⭐⭐⭐⭐⭐">⭐⭐⭐⭐⭐</option><option value="⭐⭐⭐⭐">⭐⭐⭐⭐ o más</option><option value="⭐⭐⭐">⭐⭐⭐ o más</option></select></div>
+       <div class="form-group"><label>Ubicación General</label><select id="tipoZonaDado" onchange="actualizarZonasDado()"><option value="CDMX">CDMX</option><option value="Otro">Otro estado</option></select></div>
+       <div class="form-group"><label>Delegación / Estado</label><select id="zonaLugarDado"></select></div>
+       <button class="btn-guardar" style="background-color: #ba68c8; margin-bottom: 10px;" onclick="tirarDadoLugares()">Tirar los dados 🎲</button>
+       <button class="btn-volver" onclick="cambiarPantalla('pantalla-lugares-menu')">Cancelar</button>
+    </div>
+    <div id="pantalla-dado-resultado" class="tarjeta pantalla">
+      <h2>🎲 El Dado ha hablado</h2>
+      <div id="dado-cargando" style="font-size: 50px; animation: saltar 0.5s infinite;">🎲</div>
+      <div id="dado-resultado-caja" style="display: none; background: #fffafb; border: 2px dashed #ba68c8; border-radius: 15px; padding: 20px; margin-top: 15px;">
+        <h3 id="dado-lugar-nombre" style="color: #ba68c8; margin: 0 0 10px 0; font-size: 22px;">...</h3>
+        <span id="dado-lugar-categoria" class="mini-tag" style="background: #e1bee7; color: #4a148c; font-size: 13px;">...</span>
+        <span id="dado-lugar-zona" class="mini-tag" style="background: #ffcc80; color: #5d4037; font-size: 13px;">...</span>
+      </div>
+      <button class="btn-guardar" id="btn-re-tirar" style="background-color: #ba68c8; display: none; margin-top: 15px;" onclick="tirarDadoLugares()">Tirar de nuevo 🎲</button>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-lugares-menu')">Regresar</button>
+    </div>
+
+    <!-- MODULO: PREGUNTAS -->
+    <div id="pantalla-preguntas-menu" class="tarjeta pantalla">
+      <h2>❓ Conozcámonos más</h2>
+      <button class="btn-guardar" style="background-color: #81c784; margin-bottom: 10px;" onclick="cambiarPantalla('pantalla-crear-pregunta')">➕ Aportar al Banco</button>
+      <button class="btn-guardar" style="background-color: #4fc3f7; margin-bottom: 10px;" onclick="cargarPreguntasPendientes()">🤔 Responder pendientes</button>
+      <button class="btn-guardar" style="background-color: #ba68c8; margin-bottom: 10px;" onclick="cargarHistorialRespuestas()">💞 Resultados y Evaluación</button>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-menu')">Regresar</button>
+    </div>
+    <div id="pantalla-crear-pregunta" class="tarjeta pantalla">
+      <h2>➕ Aportar al Banco</h2>
+      <div class="form-group"><label>¿Qué quieres que respondamos?</label><textarea id="input-nueva-pregunta" rows="3"></textarea></div>
+      <button class="btn-guardar" id="btnGuardarPregunta" onclick="enviarAlBanco()" style="background-color: #81c784;">Mandar al Banco 🏦</button>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-preguntas-menu')">Cancelar</button>
+    </div>
+    <div id="pantalla-responder-preguntas" class="tarjeta pantalla">
+      <h2>🤔 Pregunta del Día</h2>
+      <div id="contenedorPreguntasPendientes" class="grid-galeria"></div>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-preguntas-menu')">Regresar</button>
+    </div>
+    <div id="pantalla-resolver-abierta" class="tarjeta pantalla">
+      <h2>💬 El confesionario</h2>
+      <h3 id="txt-pregunta-abierta" style="color:#5d4037; margin-bottom:20px;">...</h3>
+      <input type="hidden" id="hidden-abierta-id">
+      <div class="form-group"><label>Mi respuesta sincera:</label><textarea id="input-respuesta-mia" rows="2"></textarea></div>
+      <div class="form-group"><label id="lbl-respuesta-pareja">Lo que creo que responderá mi pareja:</label><textarea id="input-respuesta-pareja" rows="2"></textarea></div>
+      <div class="form-group"><label>¿Quién puede leer esto?</label><select id="select-visibilidad-abierta"><option value="Público">Visible para ambos (10 🪙)</option><option value="Privado">Solo para mí (5 🪙)</option></select></div>
+      <button class="btn-guardar" id="btnEnviarRespuesta" style="background-color:#81c784;" onclick="enviarRespuestaDiaria()">Guardar y Bloquear 🔒</button>
+      <button class="btn-volver" onclick="cargarPreguntasPendientes()">Cancelar</button>
+    </div>
+    <div id="pantalla-historial-menu" class="tarjeta pantalla">
+      <h2>💞 Resultados</h2>
+      <div id="contenedorHistorial" style="text-align: left; margin-top: 15px;"></div>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-preguntas-menu')">Regresar</button>
+    </div>
+    <div id="pantalla-evaluar-respuestas" class="tarjeta pantalla">
+      <h2>⚖️ El momento de la verdad</h2>
+      <h3 id="txt-eval-pregunta" style="color:#5d4037; margin-bottom:5px;">...</h3>
+      <p id="txt-eval-fecha" style="font-size:12px; color:#ba68c8; margin-top:0; margin-bottom:20px; font-weight:bold;">...</p>
+      <input type="hidden" id="hidden-eval-id">
+      <div style="background:#fffafb; padding:15px; border-radius:15px; border:2px dashed #ffb74d; margin-bottom:15px; text-align:left;">
+        <label style="color:#ec407a;">Tu respuesta real fue:</label><p id="txt-eval-mi-resp" style="font-weight:bold; color:#5d4037; margin: 5px 0 15px 0;">...</p>
+        <label style="color:#ffb74d;">Tu pareja apostó que dirías:</label><p id="txt-eval-su-apuesta" style="font-weight:bold; color:#5d4037; margin: 5px 0 15px 0;">...</p>
+        <div id="zona-calificar" style="display:none; margin-top:10px;">
+          <label style="color:#ba68c8;">¿Le atinó a la tuya?</label>
+          <select id="select-calificacion" style="margin-bottom:10px;"><option value="Sí">Sí (me conoce demasiado) [+5 🪙]</option><option value="Más o menos">Más o menos [+3 🪙]</option><option value="No">No :( [0 🪙]</option></select>
+          <button class="btn-guardar" id="btnGuardarEvaluacion" style="background-color:#ffb74d;" onclick="enviarEvaluacion()">Calificar a mi pareja ⚖️</button>
+        </div>
+        <div id="zona-ya-calificado" style="display:none; margin-top:10px;"><label style="color:#81c784;">Ya evaluaste esta respuesta como: <span id="txt-mi-calificacion" style="font-weight:bold;"></span></label></div>
+      </div>
+      <div style="background:#e3f2fd; padding:15px; border-radius:15px; border:2px dashed #90caf9; text-align:left;">
+        <label style="color:#1976d2;">La respuesta real de tu pareja fue:</label><p id="txt-eval-su-resp" style="font-weight:bold; color:#5d4037; margin: 5px 0 15px 0;">...</p>
+        <label style="color:#4fc3f7;">Tú apostaste que diría:</label><p id="txt-eval-mi-apuesta" style="font-weight:bold; color:#5d4037; margin: 5px 0 15px 0;">...</p>
+        <label style="color:#ba68c8; font-size:12px; font-weight:bold; display:block; margin-top:10px;" id="txt-estado-su-calificacion">Esperando a que tu pareja te califique... ⏳</label>
+      </div>
+      <button class="btn-volver" onclick="cargarHistorialRespuestas()">Regresar</button>
+    </div>
+
+    <!-- MODULO: PLAYLIST -->
+    <div id="pantalla-playlist-menu" class="tarjeta pantalla">
+      <h2>🎵 Nuestra Playlist</h2>
+      <button class="btn-guardar" style="background-color: #ce93d8; margin-bottom: 10px;" onclick="cambiarPantalla('pantalla-agregar-cancion')">➕ Dedicar canción</button>
+      <button class="btn-guardar" style="background-color: #ba68c8; margin-bottom: 10px;" onclick="cargarPlaylist()">🎧 Escuchar Playlist</button>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-menu')">Regresar</button>
+    </div>
+    <div id="pantalla-agregar-cancion" class="tarjeta pantalla">
+      <h2>➕ Nueva Dedicatoria</h2>
+      <div class="form-group"><label>Título</label><input type="text" id="titulo-cancion"></div>
+      <div class="form-group"><label>Link YouTube/Spotify</label><input type="text" id="link-cancion"></div>
+      <div class="form-group"><label>Mensaje especial</label><textarea id="mensaje-cancion" rows="3"></textarea></div>
+      <button class="btn-guardar" id="btnGuardarCancion" style="background-color: #ce93d8;" onclick="enviarCancion()">Guardar Canción 🎵</button>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-playlist-menu')">Cancelar</button>
+    </div>
+    <div id="pantalla-ver-playlist" class="tarjeta pantalla">
+      <h2>🎧 Nuestra Playlist</h2>
+      <div id="contenedorPlaylist" class="grid-galeria"></div>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-playlist-menu')">Regresar</button>
+    </div>
+
+    <!-- MODULO: APUESTAS -->
+    <div id="pantalla-apuestas" class="tarjeta pantalla">
+      <h2>🎲 Nueva Apuesta</h2>
+      <div class="form-group"><label>Tu predicción secreta</label><input type="text" id="prediccion"></div>
+      <div class="form-group"><label>Monedas en juego</label><input type="number" id="monedas" value="10" step="10" min="10"></div>
+      <button class="btn-guardar" id="btnGuardar" onclick="enviarApuesta()">Guardar Apuesta</button>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-menu')">Cancelar y volver</button>
+    </div>
+    <div id="pantalla-espera-apuesta" class="tarjeta pantalla">
+      <h2>🎲 ¡La moneda está en el aire!</h2>
+      <button class="btn-guardar" id="btnEchamelo" style="background-color: #ba68c8; font-size: 18px; padding: 20px;" onclick="jugarEchamelo()">🥁 Échamelo</button>
+      <div id="zona-resolucion" style="display: none; margin-top: 20px; text-align: left;">
+        <div style="background: #fffafb; padding: 15px; border-radius: 15px; border: 2px dashed #f8bbd0; margin-bottom: 15px;">
+          <label style="color:#ec407a;">Tú apostaste que pediría:</label><p id="res-prediccion-yo" style="font-weight: bold; color: #5d4037; margin: 5px 0 10px 0;">...</p>
+          <label>¿Le atinaste?</label><select id="eval-yo"><option value="Atinó">🎯 Sí le atiné</option><option value="Casi">🤏 Casi casi</option><option value="Falló">❌ Nel pastel</option></select>
+        </div>
+        <div style="background: #e3f2fd; padding: 15px; border-radius: 15px; border: 2px dashed #90caf9; margin-bottom: 20px;">
+          <label style="color:#1976d2;">Tu pareja apostó que pedirías:</label><p id="res-prediccion-el" style="font-weight: bold; color: #5d4037; margin: 5px 0 10px 0;">...</p>
+          <label>¿Le atinó?</label><select id="eval-el"><option value="Atinó">🎯 Sí le atinó</option><option value="Casi">🤏 Casi casi</option><option value="Falló">❌ Nel pastel</option></select>
+        </div>
+        <button class="btn-guardar" id="btnCalcularBalance" style="background-color: #81c784;" onclick="confirmarResultados()">Ver Balance 🪙</button>
+      </div>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-menu')" style="font-size: 12px; margin-top: 20px;">Volver al menú principal</button>
+    </div>
+    <div id="pantalla-balance-apuesta" class="tarjeta pantalla">
+      <h2>🏆 Balance Final</h2>
+      <div id="animacion-monedas" class="lluvia-monedas" style="display: block;">🪙🪙🪙</div>
+      <div style="text-align: left; background: white; padding: 15px; border-radius: 15px; margin-top: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+        <p style="color: #ec407a; font-weight: bold; margin-bottom: 5px;">En esta apuesta:</p>
+        <ul style="font-size: 13px; color: #5d4037; padding-left: 20px; margin-top: 5px; line-height: 1.5;">
+          <li id="txt-balance-yo" style="margin-bottom: 10px;">...</li>
+          <li id="txt-balance-el">...</li>
+        </ul>
+      </div>
+      <button class="btn-volver" onclick="cambiarPantalla('pantalla-menu')">Volver al menú principal</button>
+    </div>
+
+    <!-- JAVASCRIPT Y CONEXIÓN API -->
+    <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzvGgmfq_HzIKVicbQiOBIlrdGbf2f0rWKIhPJABR-9I7wuWu3Suhi12jBXcsk4mQv1AQ/exec";
+
+    const google = {
+      script: {
+        run: {
+          withSuccessHandler: function(onSuccess) {
+            const generador = (exito, falla) => {
+              const runner = {
+                withFailureHandler: function(onFailure) { return generador(exito, onFailure); }
+              };
+              const endpoints = [
+                'loginOUsuarioNuevo', 'obtenerResumenNotificaciones', 'obtenerRewind', 'obtenerMonedas',
+                'guardarWishlist', 'obtenerWishlistBd', 'accionWishlist', 'guardarPeli', 'obtenerPelisBd',
+                'actualizarPeli', 'guardarCupon', 'obtenerCuponesBd', 'redimirCupon', 'actualizarEstatusCupon',
+                'guardarLugar', 'obtenerLugaresBd', 'actualizarLugar', 'agregarComentarioLugarBd',
+                'guardarEnBanco', 'obtenerPreguntasActivasBd', 'guardarRespuestaDiaria', 'guardarEvaluacionPareja',
+                'guardarCancion', 'obtenerPlaylistBd', 'guardarApuesta', 'obtenerAmbasApuestasPendientes',
+                'resolverAmbasApuestas', 'subirImagenDrive'
+              ];
+              endpoints.forEach(accion => {
+                runner[accion] = function(...args) {
+                  let datos = args.length === 1 ? args[0] : null;
+                  if (args.length > 1) {
+                    if (accion === 'obtenerResumenNotificaciones' || accion === 'obtenerRewind') datos = {usuario: args[0], pareja: args[1]};
+                    else if (accion === 'accionWishlist') datos = {id: args[0], accion: args[1], usuario: args[2]};
+                    else if (accion === 'actualizarPeli') datos = {id: args[0], calif: args[1], resena: args[2]};
+                    else if (accion === 'redimirCupon') datos = {idCupon: args[0], usuarioComprador: args[1], costo: args[2]};
+                    else if (accion === 'actualizarEstatusCupon') datos = {idCupon: args[0], nuevoEstatus: args[1]};
+                    else if (accion === 'agregarComentarioLugarBd') datos = {id: args[0], nuevoComentario: args[1]};
+                    else if (accion === 'obtenerAmbasApuestasPendientes') datos = {miNombre: args[0], suNombre: args[1]};
+                    else if (accion === 'resolverAmbasApuestas') datos = {idYo: args[0], resYo: args[1], idEl: args[2], resEl: args[3]};
+                  }
+                  fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ accion: accion, datos: datos })
+                  })
+                  .then(res => res.json())
+                  .then(data => {
+                    if (data.estatus === 'EXITO') { if (exito) exito(data.resultado); } 
+                    else { if (falla) falla("ERROR: " + data.mensaje); else console.error("Error API:", data.mensaje); }
+                  })
+                  .catch(err => {
+                    if (falla) falla("ERROR: Falla de red"); else console.error("Fetch Error:", err);
+                  });
+                };
+              });
+              return runner;
+            };
+            return generador(onSuccess, null);
+          }
+        }
+      }
+    };
+
+    const Memoria = {
+      get: function(key) { try { return localStorage.getItem(key); } catch(e) { return null; } },
+      set: function(key, value) { try { localStorage.setItem(key, value); } catch(e) { console.warn("Memoria bloqueada"); } }
+    };
+    
+    let accionModalPendiente = null;
+    function mostrarModal(titulo, mensaje, textoBoton, colorBoton, accion) {
+      document.getElementById('modal-titulo').innerText = titulo; document.getElementById('modal-mensaje').innerText = mensaje;
+      let btn = document.getElementById('btn-modal-confirmar'); btn.innerText = textoBoton; btn.style.backgroundColor = colorBoton;
+      accionModalPendiente = accion; document.getElementById('capa-modal').style.display = 'flex';
+    }
+    function cerrarModal() { document.getElementById('capa-modal').style.display = 'none'; accionModalPendiente = null; }
+    function ejecutarModal() { if(accionModalPendiente) accionModalPendiente(); cerrarModal(); }
+    
+    function cambiarPantalla(idPantalla) {
+      document.querySelectorAll('.pantalla').forEach(function(p) { p.classList.remove('activa'); });
+      document.getElementById(idPantalla).classList.add('activa');
+      if(idPantalla === 'pantalla-menu') revisarCampanita();
+    }
+    
+    function mostrarNotificacion(mensaje, esError = false) {
+      var toast = document.getElementById("toast"); toast.innerText = mensaje; toast.style.backgroundColor = esError ? "#ec407a" : "#81c784"; 
+      toast.className = "mostrar"; setTimeout(function(){ toast.className = toast.className.replace("mostrar", ""); }, 3000);
+    }
+
+    function checkPareja() {
+      if (!Memoria.get('pareja_lovelink')) { mostrarNotificacion("Agrega el apodo de tu pareja en tu perfil para hacer esto", true); return false; }
+      return true;
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      actualizarZonas(); actualizarZonasGaleria();
+      if(Memoria.get('usuario_lovelink')) { 
+         document.getElementById('login-usuario').value = Memoria.get('usuario_lovelink');
+         document.getElementById('zona-pareja-login').style.display = 'none';
+      }
+      cambiarPantalla('pantalla-login'); 
+    });
+
+    async function ejecutarLogin() {
+      var usr = document.getElementById('login-usuario').value.trim();
+      var pin = document.getElementById('login-pin').value.trim();
+      var pareja = document.getElementById('login-pareja').value.trim();
+      if(usr.length < 3) { mostrarNotificacion("Escribe tu apodo", true); return; }
+      if(pin.length !== 4) { mostrarNotificacion("El PIN debe ser de 4 números", true); return; }
+      var btn = document.getElementById('btnLogin'); btn.disabled = true; btn.innerText = "Cifrando...";
+      const msgBuffer = new TextEncoder().encode(pin);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      btn.innerText = "Verificando...";
+      var datos = { usuario: usr, pinHash: hashHex, pareja: pareja };
+      google.script.run.withSuccessHandler(function(res) {
+        if(res.startsWith("ERROR")) {
+           mostrarNotificacion(res, true); btn.disabled = false; btn.innerText = "Entrar 🚀";
+        } else {
+           mostrarNotificacion("¡Acceso concedido! 🔓");
+           Memoria.set('usuario_lovelink', usr);
+           if(pareja) Memoria.set('pareja_lovelink', pareja);
+           var racha = res.split("EXITO: ")[1] || "0"; Memoria.set('racha_lovelink', racha); document.getElementById('txt-racha').innerText = racha;
+           document.getElementById('login-pin').value = ""; cargarDatosPerfil(); cambiarPantalla('pantalla-menu');
+           btn.disabled = false; btn.innerText = "Entrar 🚀";
+        }
+      }).withFailureHandler(function(err){ mostrarNotificacion("Error de conexión", true); btn.disabled = false; btn.innerText = "Entrar 🚀"; }).loginOUsuarioNuevo(datos);
+    }
+
+    function abrirRewind() {
+       cambiarPantalla('pantalla-rewind'); document.getElementById('rewind-cargando').style.display = 'block'; document.getElementById('rewind-contenido').style.display = 'none';
+       google.script.run.withSuccessHandler(function(datos) {
+          document.getElementById('rewind-cargando').style.display = 'none';
+          if(!datos) { mostrarNotificacion("Aún no hay suficientes datos", true); return; }
+          let html = `
+            <div style="background:#fffafb; padding:15px; border-radius:15px; border:2px dashed #ffb74d; margin-bottom:15px;">
+              <h3 style="color:#e65100; margin-top:0;">🗺️ ${datos.lugares} Lugares</h3><p style="margin:0;">descubiertos juntos.</p>
+            </div>
+            <div style="background:#e3f2fd; padding:15px; border-radius:15px; border:2px dashed #90caf9; margin-bottom:15px;">
+              <h3 style="color:#1976d2; margin-top:0;">🍿 ${datos.pelis} Películas</h3><p style="margin:0;">vistas acurrucados.</p>
+            </div>
+            <div style="background:#f3e5f5; padding:15px; border-radius:15px; border:2px dashed #ce93d8; margin-bottom:15px;">
+              <h3 style="color:#4a148c; margin-top:0;">🎲 ${datos.apuestasGanadas} Apuestas ganadas</h3><p style="margin:0;">por ti, robándole a tu pareja <b>${datos.monedasApuestas} monedas</b> limpias.</p>
+            </div>`;
+          document.getElementById('rewind-contenido').innerHTML = html; document.getElementById('rewind-contenido').style.display = 'block';
+       }).obtenerRewind(Memoria.get('usuario_lovelink'), Memoria.get('pareja_lovelink'));
+    }
+
+    function revisarCampanita() {
+      if (!Memoria.get('usuario_lovelink')) return;
+      google.script.run.withSuccessHandler(function(notis) {
+        var tieneAlertas = notis.length > 0 && !notis[0].includes("Nada nuevo") && !notis[0].includes("Aún no hay");
+        var indicador = document.getElementById('indicador-noti'); var btnCampa = document.getElementById('btn-campanita');
+        if(tieneAlertas) { indicador.style.display = 'block'; btnCampa.style.animation = 'saltar 1s infinite'; btnCampa.style.backgroundColor = '#ffb74d'; } 
+        else { indicador.style.display = 'none'; btnCampa.style.animation = 'none'; btnCampa.style.backgroundColor = '#e0e0e0'; }
+      }).obtenerResumenNotificaciones(Memoria.get('usuario_lovelink'), Memoria.get('pareja_lovelink'));
+    }
+
+    function abrirPerfil() { 
+      cambiarPantalla('pantalla-perfil'); document.getElementById('lista-notificaciones').innerHTML = "Buscando chismes... ⏳";
+      google.script.run.withSuccessHandler(function(notis) {
+        let html = "<ul style='padding-left:20px; margin:0; line-height:1.6;'>";
+        notis.forEach(n => html += "<li style='margin-bottom:8px;'>" + n + "</li>"); html += "</ul>";
+        document.getElementById('lista-notificaciones').innerHTML = html;
+      }).obtenerResumenNotificaciones(Memoria.get('usuario_lovelink'), Memoria.get('pareja_lovelink'));
+    }
+
+    function irDesdeNotificacion(modulo) {
+      if(modulo === 'cupones') { abrirTiendaCupones(); } else if(modulo === 'playlist') { cambiarPantalla('pantalla-playlist-menu'); }
+      else if(modulo === 'apuestas_nueva') { cambiarPantalla('pantalla-apuestas'); }
+      else if(modulo === 'apuestas_espera' || modulo === 'apuestas_resolver') { cambiarPantalla('pantalla-espera-apuesta'); jugarEchamelo(); }
+      else if(modulo === 'wishlist') { cargarWishlist('pareja'); } else if(modulo === 'preguntas') { cargarPreguntasPendientes(); }
+    }
+    
+    function abrirEdicionPerfil() { cambiarPantalla('pantalla-editar-perfil'); document.getElementById('btn-cancelar-perfil').style.display = Memoria.get('usuario_lovelink') ? 'inline-block' : 'none'; }
+    function procesarFotoLocal(input, imgId) {
+      if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          var img = new Image();
+          img.onload = function() {
+            var canvas = document.createElement('canvas'); var scale = 400 / img.width;
+            canvas.width = 400; canvas.height = img.height * scale;
+            var ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            document.getElementById(imgId).src = canvas.toDataURL('image/jpeg', 0.8); document.getElementById(imgId).style.display = 'block';
+            if(document.getElementById('hidden-avatar-url')) document.getElementById('hidden-avatar-url').value = "pendiente";
+          }; img.src = e.target.result;
+        }; reader.readAsDataURL(input.files[0]);
+      }
+    }
+    function guardarPerfil() {
+      const usuario = document.getElementById('input-usuario').value.trim(); const pareja = document.getElementById('input-pareja').value.trim();
+      if(usuario.length < 3) { mostrarNotificacion("Tu apodo debe tener al menos 3 letras", true); return; }
+      var btn = document.getElementById('btnGuardarPerfil'); btn.disabled = true;
+      var inputFoto = document.getElementById('input-foto-perfil'); var hiddenUrl = document.getElementById('hidden-avatar-url').value;
+      if (inputFoto.files.length > 0 && hiddenUrl === "pendiente") {
+        btn.innerText = "Subiendo foto..."; var dataInfo = document.getElementById('avatar-preview').src.split(',');
+        var obj = { nombre: "Avatar_" + usuario + "_" + new Date().getTime(), tipo: dataInfo[0].match(/:([^;]+);/)[1], base64: dataInfo[1] };
+        google.script.run.withSuccessHandler(function(url) {
+          if (url.startsWith("ERROR:")) { mostrarNotificacion("Detalle: " + url.replace("ERROR:", ""), true); btn.innerText = "Guardar Perfil 💾"; btn.disabled = false; } 
+          else { document.getElementById('hidden-avatar-url').value = url; finalizarGuardadoPerfil(usuario, pareja, url); }
+        }).subirImagenDrive(obj);
+      } else { finalizarGuardadoPerfil(usuario, pareja, document.getElementById('avatar-preview').src); }
+    }
+    function finalizarGuardadoPerfil(usuario, pareja, avatarUrl) {
+      Memoria.set('usuario_lovelink', usuario); Memoria.set('pareja_lovelink', pareja); Memoria.set('avatar_estilo', avatarUrl);
+      cargarDatosPerfil(); mostrarNotificacion("¡Perfil guardado! ✨"); cambiarPantalla('pantalla-menu');
+      var btn = document.getElementById('btnGuardarPerfil'); btn.innerText = "Guardar Perfil 💾"; btn.disabled = false;
+    }
+    function cargarDatosPerfil() {
+      const usuario = Memoria.get('usuario_lovelink') || "Nax"; const pareja = Memoria.get('pareja_lovelink') || "";
+      const avatarUrl = Memoria.get('avatar_estilo') || "https://api.dicebear.com/7.x/lorelei/svg?seed=Nax&backgroundColor=f8bbd0";
+      document.getElementById('perfil-nombre').innerText = usuario; document.getElementById('avatar-img').src = avatarUrl;
+      if(document.getElementById('input-usuario')) { document.getElementById('input-usuario').value = usuario; document.getElementById('input-pareja').value = pareja; }
+    }
+
+    function enviarWishlist() {
+      var desc = document.getElementById('wish-desc').value.trim();
+      if (!desc) { mostrarNotificacion("Describe el antojo primero", true); return; }
+      var btn = document.getElementById('btnGuardarWish'); btn.disabled = true; btn.innerText = "Guardando...";
+      var datos = { descripcion: desc, link: document.getElementById('wish-link').value, precio: document.getElementById('wish-precio').value, visibilidad: document.getElementById('wish-vis').value, agregado_por: Memoria.get('usuario_lovelink'), foto: "" };
+      var inputFoto = document.getElementById('input-foto-wish');
+      if (inputFoto.files.length > 0) {
+        btn.innerText = "Subiendo foto..."; var dataInfo = document.getElementById('wish-preview').src.split(',');
+        var objFoto = { nombre: "Wish_" + new Date().getTime(), tipo: dataInfo[0].match(/:([^;]+);/)[1], base64: dataInfo[1] };
+        google.script.run.withSuccessHandler(function(url) {
+          if (url.startsWith("ERROR:")) { mostrarNotificacion("Error al subir foto", true); btn.disabled = false; btn.innerText = "Guardar a la lista"; } 
+          else { datos.foto = url; enviarDatosWishlist(datos, btn); }
+        }).withFailureHandler(function(err){ mostrarNotificacion("Fallo conexión", true); btn.disabled = false; btn.innerText = "Guardar a la lista"; }).subirImagenDrive(objFoto);
+      } else { enviarDatosWishlist(datos, btn); }
+    }
+    function enviarDatosWishlist(datos, btn) {
+      btn.innerText = "Anotando en la lista...";
+      google.script.run.withSuccessHandler(function(res){
+        if (res.startsWith("ERROR")) mostrarNotificacion(res, true);
+        else {
+          mostrarNotificacion("¡Añadido a tus deseos! 🎁");
+          document.getElementById('wish-desc').value = ""; document.getElementById('wish-link').value = ""; document.getElementById('wish-precio').value = "";
+          document.getElementById('input-foto-wish').value = ""; document.getElementById('wish-preview').style.display = "none"; document.getElementById('wish-preview').src = "";
+          cambiarPantalla('pantalla-wishlist-menu');
+        }
+        btn.disabled = false; btn.innerText = "Guardar a la lista";
+      }).guardarWishlist(datos);
+    }
+    function cargarWishlist(tipo) {
+      if ((tipo === 'pareja' || tipo === 'compras') && !checkPareja()) return;
+      cambiarPantalla('pantalla-ver-wishlist'); document.getElementById('contenedorWishlist').innerHTML = "<p>Cargando lista... 🎁</p>";
+      const me = Memoria.get('usuario_lovelink'); const pareja = Memoria.get('pareja_lovelink');
+      google.script.run.withSuccessHandler(function(lista) {
+        var contenedor = document.getElementById('contenedorWishlist'); contenedor.innerHTML = "";
+        let filtrada = [];
+        if (tipo === 'mi') { document.getElementById('titulo-wishlist-view').innerText = "👀 Mi Wishlist"; filtrada = lista.filter(i => i.agregado_por === me && i.estatus === "Deseado"); } 
+        else if (tipo === 'pareja') { document.getElementById('titulo-wishlist-view').innerText = "👀 Wishlist de " + pareja; filtrada = lista.filter(i => i.agregado_por === pareja && i.visibilidad === "Público" && i.estatus === "Deseado"); } 
+        else if (tipo === 'compras') { document.getElementById('titulo-wishlist-view').innerText = "🛍️ Mis Compras Secretas"; filtrada = lista.filter(i => i.comprado_por === me); }
+        if (filtrada.length === 0) { contenedor.innerHTML = "<p>No hay nada por aquí aún.</p>"; return; }
+        filtrada.forEach(item => {
+          let div = document.createElement("div"); div.className = "mini-tarjeta";
+          let html = `<div style="display:flex; justify-content:space-between; align-items:flex-start;"><div style="flex-grow:1;"><h4 class="mini-titulo">${item.descripcion}</h4>`;
+          if(item.precio) html += `<span class="mini-tag" style="background:#e0e0e0;">${item.precio}</span>`;
+          if(item.link) html += `<a href="${item.link}" target="_blank" class="mini-tag" style="background:#4fc3f7; color:white; text-decoration:none;">Ver Link</a>`;
+          html += `</div>`;
+          if(item.foto && item.foto.trim() !== "") { html += `<img src="${item.foto}" style="width:70px; height:70px; object-fit:cover; border-radius:10px; margin-left:10px; cursor:pointer;" onclick="abrirVisorImagen(this.src)">`; }
+          html += `</div>`;
+          if (tipo === 'mi') { html += `<br><button class="filtro-btn" style="background:#ef5350; color:white; margin-top:10px;" onclick="accionWishlist('${item.id}', 'eliminar')">Eliminar 🗑️</button>`; } 
+          else if (tipo === 'pareja') { html += `<br><button class="filtro-btn" style="background:#81c784; color:white; margin-top:10px;" onclick="accionWishlist('${item.id}', 'comprar')">¡Lo compré! 🎁</button>`; }
+          div.innerHTML = html; contenedor.appendChild(div);
+        });
+      }).obtenerWishlistBd();
+    }
+    function accionWishlist(id, accion) {
+      let esComprar = accion === 'comprar';
+      mostrarModal(esComprar ? "🎁 Sorpresa" : "🗑️ Eliminar antojo", esComprar ? "¿Seguro que ya compraste esto? Desaparecerá de su lista." : "¿Seguro que quieres borrar este antojo?", esComprar ? "¡Lo compré!" : "Sí, eliminar", esComprar ? "#81c784" : "#ef5350", function() {
+          mostrarNotificacion("Procesando...", false);
+          google.script.run.withSuccessHandler(function(res){ mostrarNotificacion("¡Hecho! ✅"); cambiarPantalla('pantalla-wishlist-menu'); }).accionWishlist(id, accion, Memoria.get('usuario_lovelink'));
+      });
+    }
+
+    function enviarPeli() {
+      var tit = document.getElementById('titulo-peli').value.trim();
+      if (!tit) { mostrarNotificacion("Escribe el título", true); return; }
+      var btn = document.getElementById('btnGuardarPeli'); btn.disabled = true; btn.innerText = "Guardando...";
+      var datos = { titulo: tit, categoria: document.getElementById('categoria-peli').value, genero: document.getElementById('genero-peli').value, plataforma: document.getElementById('plataforma-peli').value, link: document.getElementById('link-peli').value, agregado_por: Memoria.get('usuario_lovelink') };
+      google.script.run.withSuccessHandler(function(res){
+        mostrarNotificacion("¡Agregada a la cartelera! 🍿"); document.getElementById('titulo-peli').value = ""; document.getElementById('link-peli').value = ""; cambiarPantalla('pantalla-pelis-menu'); btn.disabled = false; btn.innerText = "Guardar en la lista";
+      }).guardarPeli(datos);
+    }
+    let bdPelis = []; let tipoVistaPelis = 'por_ver';
+    function cargarPelis(tipo) {
+      tipoVistaPelis = tipo; cambiarPantalla('pantalla-ver-pelis'); document.getElementById('contenedorPelis').innerHTML = "<p>Cargando cartelera... 🍿</p>";
+      document.getElementById('titulo-pelis-view').innerText = tipo === 'por_ver' ? "👀 Por ver" : "⭐ Ya vistas"; document.getElementById('filtros-pelis').style.display = 'block';
+      document.getElementById('filtro-cat-pelis').value = "Todas"; document.getElementById('filtro-gen-pelis').value = "Todos"; document.getElementById('filtro-plat-pelis').value = "Todas";
+      google.script.run.withSuccessHandler(function(lista) { bdPelis = lista; renderizarPelis(); }).obtenerPelisBd();
+    }
+    function renderizarPelis() {
+      var contenedor = document.getElementById('contenedorPelis'); contenedor.innerHTML = "";
+      let cat = document.getElementById('filtro-cat-pelis').value; let gen = document.getElementById('filtro-gen-pelis').value; let plat = document.getElementById('filtro-plat-pelis').value;
+      let filtrada = tipoVistaPelis === 'por_ver' ? bdPelis.filter(i => i.estatus === "Por ver") : bdPelis.filter(i => i.estatus === "Vista");
+      if (cat !== 'Todas') filtrada = filtrada.filter(i => i.categoria === cat);
+      if (gen !== 'Todos') filtrada = filtrada.filter(i => i.genero === gen);
+      if (plat !== 'Todas') filtrada = filtrada.filter(i => i.plataforma === plat);
+      if (filtrada.length === 0) { contenedor.innerHTML = "<p>No hay títulos con estos filtros 🍿</p>"; return; }
+      filtrada.forEach(item => {
+        let div = document.createElement("div"); div.className = "mini-tarjeta";
+        let html = `<h4 class="mini-titulo">${item.titulo}</h4><span class="mini-tag">${item.categoria}</span><span class="mini-tag" style="background:#e1bee7; color:#4a148c;">${item.genero}</span>`;
+        if (item.plataforma) html += `<span class="mini-tag" style="background:#ffcc80; color:#5d4037;">📺 ${item.plataforma}</span>`;
+        if(item.link) html += `<a href="${item.link}" target="_blank" class="mini-tag" style="background:#4fc3f7; color:white; text-decoration:none;">Trailer / Ver</a>`;
+        if (tipoVistaPelis === 'por_ver') { html += `<br><button class="filtro-btn" style="background:#ffb74d; color:white; margin-top:10px;" onclick="abrirEvaluacionPeli('${item.id}', '${item.titulo.replace(/'/g, "\\'")}')">¡Ya la vimos! ⭐</button>`; } 
+        else if (tipoVistaPelis === 'vistas') { html += `<p style="margin-top:10px; margin-bottom:5px; font-size:16px;">${item.calificacion}</p>`; if(item.resena) html += `<p style="font-size:12px; font-style:italic; color:#8d6e63;">"${item.resena}"</p>`; }
+        div.innerHTML = html; contenedor.appendChild(div);
+      });
+    }
+    function tirarDadoPelis() {
+      let cat = document.getElementById('filtro-cat-pelis').value; let gen = document.getElementById('filtro-gen-pelis').value; let plat = document.getElementById('filtro-plat-pelis').value;
+      let filtrada = tipoVistaPelis === 'por_ver' ? bdPelis.filter(i => i.estatus === "Por ver") : bdPelis.filter(i => i.estatus === "Vista");
+      if (cat !== 'Todas') filtrada = filtrada.filter(i => i.categoria === cat); if (gen !== 'Todos') filtrada = filtrada.filter(i => i.genero === gen); if (plat !== 'Todas') filtrada = filtrada.filter(i => i.plataforma === plat);
+      if (filtrada.length === 0) { mostrarNotificacion("No hay opciones para elegir al azar", true); return; }
+      let elegida = filtrada[Math.floor(Math.random() * filtrada.length)];
+      let msg = "Preparen las palomitas, hoy toca:\n\n🎥 " + elegida.titulo; if (elegida.plataforma) msg += "\n📺 En: " + elegida.plataforma;
+      mostrarModal("🎲 ¡El dado ha hablado!", msg, "¡A verla!", "#ba68c8", function() { if(elegida.link) window.open(elegida.link, '_blank'); });
+    }
+    function abrirEvaluacionPeli(id, titulo) { document.getElementById('eval-peli-id').value = id; document.getElementById('eval-peli-titulo').innerText = titulo; document.getElementById('eval-peli-estrellas').value = "⭐⭐⭐⭐⭐"; document.getElementById('eval-peli-resena').value = ""; cambiarPantalla('pantalla-evaluar-peli'); }
+    function guardarEvaluacionPeli() {
+      var id = document.getElementById('eval-peli-id').value; var calif = document.getElementById('eval-peli-estrellas').value; var resena = document.getElementById('eval-peli-resena').value;
+      mostrarNotificacion("Guardando reseña...", false);
+      google.script.run.withSuccessHandler(function(res){ mostrarNotificacion("¡Reseña guardada! ⭐"); cargarPelis('vistas'); }).actualizarPeli(id, calif, resena);
+    }
+
+    function prepararCrearCupon() { if(checkPareja()) cambiarPantalla('pantalla-crear-cupon'); }
+    function enviarCupon() {
+      var titulo = document.getElementById('titulo-cupon').value; if (titulo.trim() === "") { mostrarNotificacion("Ponle título", true); return; }
+      var btn = document.getElementById('btnGuardarCupon'); btn.disabled = true;
+      var datos = { descripcion: titulo, costo: document.getElementById('costo-cupon').value, creador: Memoria.get('usuario_lovelink'), pareja: Memoria.get('pareja_lovelink') };
+      google.script.run.withSuccessHandler(function(res) { mostrarNotificacion("¡Cupón publicado! 🎟️"); document.getElementById('titulo-cupon').value = ""; document.getElementById('costo-cupon').value = "10"; abrirTiendaCupones(); btn.disabled = false; }).guardarCupon(datos);
+    }
+    function abrirTiendaCupones() {
+      if(!checkPareja()) return;
+      cambiarPantalla('pantalla-cupones-menu'); document.getElementById('contenedorCupones').innerHTML = "<p>Contando tus monedas... 🪙</p>";
+      const me = (Memoria.get('usuario_lovelink') || "").toLowerCase().trim();
+      google.script.run.withSuccessHandler(function(monedas) {
+        document.getElementById('txt-mis-monedas').innerText = monedas;
+        google.script.run.withSuccessHandler(function(cupones) {
+          const cont = document.getElementById('contenedorCupones'); cont.innerHTML = "";
+          let disponibles = cupones.filter(c => c.estatus === "Disponible"); let misDeudas = cupones.filter(c => c.estatus === "Cobrado" && String(c.creado_por).toLowerCase().trim() === me); let misPremios = cupones.filter(c => c.estatus === "Cobrado" && String(c.para_quien).toLowerCase().trim() === me);
+          if (misPremios.length > 0) {
+            let tituloPremios = document.createElement("h3"); tituloPremios.innerText = "¡Te deben estos premios! 🎁"; cont.appendChild(tituloPremios);
+            misPremios.forEach(c => { let card = document.createElement("div"); card.className = "mini-tarjeta"; card.style.border = "2px solid #4fc3f7"; card.innerHTML = `<h4 class='mini-titulo'>${c.descripcion}</h4><span class='mini-tag' style='background:#4fc3f7; color:white;'>Lo debe: ${c.creado_por}</span><br><button class="filtro-btn" style="background:#81c784; color:white; margin-top:10px;" onclick="cambiarEstatusCupon('${c.id}', 'Cumplido')">¡Ya lo recibí! ✅</button>`; cont.appendChild(card); }); cont.appendChild(document.createElement("hr"));
+          }
+          if (misDeudas.length > 0) {
+            let tituloDeuda = document.createElement("h3"); tituloDeuda.innerText = "¡Cuidado! Debes estos cupones 😱"; cont.appendChild(tituloDeuda);
+            misDeudas.forEach(c => { let card = document.createElement("div"); card.className = "mini-tarjeta"; card.style.border = "2px solid #ef5350"; card.innerHTML = `<h4 class='mini-titulo'>${c.descripcion}</h4><span class='mini-tag' style='background:#ef5350; color:white;'>Pendiente de dar a ${c.para_quien}</span>`; cont.appendChild(card); }); cont.appendChild(document.createElement("hr"));
+          }
+          disponibles.sort((a, b) => a.costo - b.costo); let ajenosDisponibles = disponibles.filter(c => String(c.creado_por).toLowerCase().trim() !== me);
+          if (ajenosDisponibles.length > 0 && ajenosDisponibles[0].costo > monedas) {
+            let aviso = document.createElement("div"); aviso.style.backgroundColor = "#ffe0b2"; aviso.style.padding = "10px"; aviso.style.borderRadius = "10px"; aviso.style.marginBottom = "15px"; aviso.innerHTML = "<p style='margin:0; font-size:13px; color:#5d4037;'>No te alcanza todavía para ningún cupón :( ¡Sigue contestando trivias y jueguitos para conseguir monedas!</p>"; cont.appendChild(aviso);
+          }
+          if (disponibles.length === 0) { cont.innerHTML += "<p>No hay cupones en la tienda.</p>"; return; }
+          disponibles.forEach(function(cupon) {
+            let card = document.createElement("div"); card.className = "mini-tarjeta"; let esMio = String(cupon.creado_por).toLowerCase().trim() === me; let colorTag = esMio ? "#e0e0e0" : "#81c784"; let textColor = esMio ? "#5d4037" : "white"; let creadorTag = esMio ? "Creado por ti" : "Ofrecido por " + cupon.creado_por;
+            let html = `<h4 class='mini-titulo'>${cupon.descripcion}</h4><span class='mini-tag' style='background:#ffd54f;'>Cuesta: ${cupon.costo} 🪙</span><span class='mini-tag' style='background:${colorTag}; color:${textColor};'>${creadorTag}</span>`;
+            if (!esMio) { if (monedas >= cupon.costo) { html += `<br><button class="filtro-btn" style="background:#ba68c8; color:white; margin-top:10px;" onclick="comprarCupon('${cupon.id}', ${cupon.costo}, '${cupon.descripcion.replace(/'/g, "\\'")}')">Comprar cupón 🛍️</button>`; } else { html += `<br><button class="filtro-btn" style="background:#bcaaa4; color:white; margin-top:10px;" disabled>Te faltan monedas</button>`; } }
+            card.innerHTML = html; cont.appendChild(card);
+          });
+        }).obtenerCuponesBd();
+      }).obtenerMonedas(meRaw);
+    }
+    function comprarCupon(id, costo, desc) {
+       mostrarModal("🛍️ Comprar Cupón", "¿Seguro que quieres gastar " + costo + " monedas en: " + desc + "?", "Sí, comprar", "#ba68c8", function() {
+           mostrarNotificacion("Pagando cupón...", false);
+           google.script.run.withSuccessHandler(function(res) { if(res.startsWith("ERROR")) mostrarNotificacion(res, true); else { mostrarNotificacion("¡Cupón comprado! 🎁"); abrirTiendaCupones(); } }).redimirCupon(id, Memoria.get('usuario_lovelink'), costo);
+       });
+    }
+    function cambiarEstatusCupon(id, estatus) {
+       mostrarModal("✅ Confirmar entrega", "¿Confirman que este cupón ya fue entregado y disfrutado?", "Sí, ya quedó", "#81c784", function() {
+           mostrarNotificacion("Actualizando...", false);
+           google.script.run.withSuccessHandler(function(res) { mostrarNotificacion("¡Deuda saldada! ✅"); abrirTiendaCupones(); }).actualizarEstatusCupon(id, estatus);
+       });
+    }
+
+    const zonasCDMX = ["Álvaro Obregón", "Azcapotzalco", "Benito Juárez", "Coyoacán", "Cuajimalpa de Morelos", "Cuauhtémoc", "Gustavo A. Madero", "Iztacalco", "Iztapalapa", "La Magdalena Contreras", "Miguel Hidalgo", "Milpa Alta", "Tláhuac", "Tlalpan", "Venustiano Carranza", "Xochimilco"];
+    const zonasEstados = ["Aguascalientes", "Baja California", "Baja California Sur", "Campeche", "Chiapas", "Chihuahua", "Coahuila", "Colima", "Durango", "Estado de México", "Guanajuato", "Guerrero", "Hidalgo", "Jalisco", "Michoacán", "Morelos", "Nayarit", "Nuevo León", "Oaxaca", "Puebla", "Querétaro", "Quintana Roo", "San Luis Potosí", "Sinaloa", "Sonora", "Tabasco", "Tamaulipas", "Tlaxcala", "Veracruz", "Yucatán", "Zacatecas"];
+    function actualizarZonas() {
+      const tipo = document.getElementById("tipoZona").value; const selectZona = document.getElementById("zonaLugar"); selectZona.innerHTML = ""; 
+      (tipo === "CDMX" ? zonasCDMX : zonasEstados).forEach(function(zona) { let option = document.createElement("option"); option.value = zona; option.text = zona; selectZona.appendChild(option); });
+    }
+    function enviarLugar() {
+      var nombre = document.getElementById('nombreLugar').value; if(nombre.trim() === "") { mostrarNotificacion("¡Ponle nombre al lugar!", true); return; }
+      var btn = document.getElementById('btnGuardarLugar'); btn.innerText = "Guardando..."; btn.disabled = true;
+      var datos = { nombre: nombre, categoria: document.getElementById('categoriaLugar').value, zona: document.getElementById('zonaLugar').value, url_red: document.getElementById('urlRedLugar').value, url_maps: document.getElementById('urlMapsLugar').value, quien: Memoria.get('usuario_lovelink') || "Yo" };
+      google.script.run.withSuccessHandler(function(respuesta) {
+        if (respuesta.startsWith("ERROR:")) { mostrarNotificacion("Error en Sheets: " + respuesta, true); } 
+        else { mostrarNotificacion("¡Lugar guardado para la próxima cita! 🗺️"); document.getElementById('nombreLugar').value = ""; document.getElementById('urlRedLugar').value = ""; document.getElementById('urlMapsLugar').value = ""; cambiarPantalla('pantalla-lugares-menu'); }
+        btn.innerText = "Guardar Lugar"; btn.disabled = false;
+      }).guardarLugar(datos);
+    }
+    let bdLugares = []; let categoriaSeleccionada = 'Todas';
+    function actualizarZonasGaleria() {
+      const tipo = document.getElementById("filtroTipoZonaGaleria").value; const selectZona = document.getElementById("filtroZonaGaleria"); selectZona.innerHTML = ""; 
+      (tipo === "CDMX" ? zonasCDMX : zonasEstados).forEach(function(zona) { let option = document.createElement("option"); option.value = zona; option.text = zona; selectZona.appendChild(option); });
+      renderizarGaleria(); 
+    }
+    function abrirGaleria() { cambiarPantalla('pantalla-galeria'); document.getElementById('estadoCarga').innerText = "Abriendo el mapa... 🗺️"; document.getElementById('contenedorLugares').innerHTML = ""; google.script.run.withSuccessHandler(function(lugares) { bdLugares = lugares; renderizarGaleria(); }).obtenerLugaresBd(); }
+    function filtrarCategoria(cat, btn) { categoriaSeleccionada = cat; document.querySelectorAll('#contenedorFiltros .filtro-btn').forEach(function(b) { b.classList.remove('activo'); }); btn.classList.add('activo'); renderizarGaleria(); }
+    function renderizarGaleria() {
+      const zonaActual = document.getElementById('filtroZonaGaleria').value; const estatusActual = document.getElementById('filtroEstatusGaleria').value; const buscador = document.getElementById('filtroBuscadorGaleria').value.toLowerCase();
+      const contenedor = document.getElementById('contenedorLugares'); const mensaje = document.getElementById('estadoCarga'); contenedor.innerHTML = "";
+      let filtrados = bdLugares.filter(l => l.zona === zonaActual);
+      if (categoriaSeleccionada !== 'Todas') filtrados = filtrados.filter(l => l.categoria === categoriaSeleccionada);
+      if (estatusActual !== 'Ambos') filtrados = filtrados.filter(l => (l.estatus || "").trim() === estatusActual);
+      if (buscador !== '') { filtrados = filtrados.filter(l => l.nombre.toLowerCase().includes(buscador) || (l.tags && l.tags.toLowerCase().includes(buscador))); }
+      if (filtrados.length === 0) { mensaje.innerText = "No hay coincidencias 🕵️‍♀️"; } else {
+        mensaje.innerText = "";
+        filtrados.forEach(function(lugar) {
+          let card = document.createElement("div"); card.className = "mini-tarjeta"; let estatusLimpio = (lugar.estatus || "").trim();
+          card.onclick = function(e) { if(e.target.tagName !== 'BUTTON') abrirDetalleLugar(lugar.id); };
+          let html = `<div style="display:flex; justify-content:space-between; align-items:flex-start;"><div><h4 class='mini-titulo'>${lugar.nombre}</h4><span class='mini-tag'>${lugar.categoria}</span><span class='mini-tag' style='background:${estatusLimpio === "Visitado" ? "#81c784" : "#bcaaa4"}; color:white;'>${estatusLimpio}</span>`;
+          if (estatusLimpio === "Visitado") { html += `<p style="margin-top:10px; margin-bottom:0; font-size:14px;">${lugar.calificacion || ""}</p></div>`; if(lugar.foto && lugar.foto.trim() !== "" && lugar.foto !== "undefined") { html += `<img src="${lugar.foto}" style="width:70px; height:70px; object-fit:cover; border-radius:10px; margin-left:10px;">`; } html += `</div>`; } 
+          else { html += `</div></div><br><button class="filtro-btn" style="background:#ffb74d; color:white; margin-top:10px;" onclick="event.stopPropagation(); abrirEvaluacionLugar('${lugar.id}', '${lugar.nombre.replace(/'/g, "\\'")}')">¡Ya fuimos! ⭐</button>`; }
+          card.innerHTML = html; contenedor.appendChild(card);
+        });
+      }
+    }
+    function abrirDetalleLugar(id) {
+      let lugar = bdLugares.find(l => l.id === id); if(!lugar) return;
+      let estatusLimpio = (lugar.estatus || "").trim();
+      document.getElementById('hidden-detalle-lugar-id').value = lugar.id; document.getElementById('det-lugar-nombre').innerText = lugar.nombre; document.getElementById('det-lugar-tags').innerText = lugar.tags ? "🏷️ " + lugar.tags : lugar.categoria; document.getElementById('det-lugar-estrellas').innerText = lugar.calificacion || "";
+      let img = document.getElementById('det-lugar-img'); let hint = document.getElementById('hint-foto');
+      if(lugar.foto && lugar.foto.trim() !== "" && lugar.foto !== "undefined") { img.src = lugar.foto; img.style.display = 'block'; hint.style.display = 'block'; } else { img.style.display = 'none'; hint.style.display = 'none'; }
+      let historialLimpio = lugar.resena ? lugar.resena : "Aún no hay reseñas registradas.";
+      historialLimpio = historialLimpio.replace(/\[FOTO:(.*?)\]/g, '<br><img src="$1" style="width:80px; height:80px; object-fit:cover; border-radius:10px; cursor:pointer; margin-top:5px; border:2px solid #f8bbd0;" onclick="abrirVisorImagen(this.src)">');
+      document.getElementById('det-lugar-historial').innerHTML = historialLimpio;
+      document.getElementById('zona-nuevo-comentario').style.display = estatusLimpio === 'Visitado' ? 'block' : 'none'; document.getElementById('input-nuevo-comentario-lugar').value = ""; cambiarPantalla('pantalla-detalle-lugar');
+    }
+    function abrirVisorImagen(src) { document.getElementById('img-visor').src = src; document.getElementById('visor-imagenes').style.display = 'flex'; }
+    function agregarComentarioLugar() {
+      var id = document.getElementById('hidden-detalle-lugar-id').value; var texto = document.getElementById('input-nuevo-comentario-lugar').value.trim();
+      if(!texto) { mostrarNotificacion("Escribe algo primero", true); return; }
+      var btn = document.getElementById('btnGuardarComentarioLugar'); btn.disabled = true; btn.innerText = "Guardando...";
+      var nuevoComentario = "\n\n--- \n" + new Date().toLocaleDateString('es-MX') + " (" + Memoria.get('usuario_lovelink') + "): " + texto;
+      var inputFoto = document.getElementById('input-nueva-foto-lugar');
+      if (inputFoto.files.length > 0) {
+        btn.innerText = "Subiendo foto..."; var dataInfo = document.getElementById('nueva-foto-preview').src.split(',');
+        var objFoto = { nombre: "Nota_" + id + "_" + new Date().getTime(), tipo: dataInfo[0].match(/:([^;]+);/)[1], base64: dataInfo[1] };
+        google.script.run.withSuccessHandler(function(url) {
+          if (typeof url === 'string' && url.startsWith("ERROR:")) { mostrarNotificacion("Error al subir foto", true); btn.disabled = false; btn.innerText = "Agregar nota 📝"; } 
+          else { nuevoComentario += " [FOTO:" + url + "]"; enviarNotaFinal(id, nuevoComentario, btn); }
+        }).withFailureHandler(function(err){ mostrarNotificacion("Fallo conexión", true); btn.disabled = false; btn.innerText = "Agregar nota 📝"; }).subirImagenDrive(objFoto);
+      } else { enviarNotaFinal(id, nuevoComentario, btn); }
+    }
+    function enviarNotaFinal(id, nuevoComentario, btn) {
+      btn.innerText = "Guardando en Sheets...";
+      google.script.run.withSuccessHandler(function(res) {
+          mostrarNotificacion("¡Nota agregada al expediente!"); document.getElementById('input-nuevo-comentario-lugar').value = ""; document.getElementById('input-nueva-foto-lugar').value = ""; document.getElementById('nueva-foto-preview').style.display = "none"; btn.disabled = false; btn.innerText = "Agregar nota 📝"; abrirGaleria();
+      }).withFailureHandler(function(err){ mostrarNotificacion("Error de conexión", true); btn.disabled = false; btn.innerText = "Agregar nota 📝"; }).agregarComentarioLugarBd(id, nuevoComentario);
+    }
+    function abrirEvaluacionLugar(id, nombre) { document.getElementById('eval-lugar-id').value = id; document.getElementById('eval-lugar-nombre').innerText = nombre; document.getElementById('eval-lugar-estrellas').value = "⭐⭐⭐⭐⭐"; document.getElementById('eval-lugar-resena').value = ""; document.getElementById('eval-lugar-tags').value = ""; document.getElementById('input-foto-lugar').value = ""; document.getElementById('lugar-preview').style.display = "none"; document.getElementById('lugar-preview').src = ""; cambiarPantalla('pantalla-evaluar-lugar'); }
+    function guardarEvaluacionLugar() {
+      var id = document.getElementById('eval-lugar-id').value; var btn = document.getElementById('btnGuardarEvalLugar'); btn.disabled = true; btn.innerText = "Guardando...";
+      var datos = { id: id, calificacion: document.getElementById('eval-lugar-estrellas').value, resena: document.getElementById('eval-lugar-resena').value, tags: document.getElementById('eval-lugar-tags').value, foto: "" };
+      var inputFoto = document.getElementById('input-foto-lugar');
+      if (inputFoto.files.length > 0) {
+        btn.innerText = "Subiendo foto..."; var dataInfo = document.getElementById('lugar-preview').src.split(',');
+        var objFoto = { nombre: "Lugar_" + id + "_" + new Date().getTime(), tipo: dataInfo[0].match(/:([^;]+);/)[1], base64: dataInfo[1] };
+        google.script.run.withSuccessHandler(function(url) {
+          if (typeof url === 'string' && url.startsWith("ERROR:")) { mostrarNotificacion("Error al subir foto: " + url.replace("ERROR:",""), true); btn.disabled = false; btn.innerText = "Guardar Recuerdo"; } 
+          else { datos.foto = url; enviarDatosLugar(datos, btn); }
+        }).withFailureHandler(function(err) { mostrarNotificacion("Conexión perdida al subir imagen", true); btn.disabled = false; btn.innerText = "Guardar Recuerdo"; }).subirImagenDrive(objFoto);
+      } else { enviarDatosLugar(datos, btn); }
+    }
+    function enviarDatosLugar(datos, btn) {
+       btn.innerText = "Guardando reseña en Sheets...";
+       google.script.run.withSuccessHandler(function(res) {
+         if(res && res.startsWith && res.startsWith("ERROR")) { mostrarNotificacion("Error: " + res, true); } else { mostrarNotificacion("¡Recuerdo guardado! 📸"); abrirGaleria(); }
+         btn.disabled = false; btn.innerText = "Guardar Recuerdo";
+       }).withFailureHandler(function(err) { mostrarNotificacion("Conexión perdida con Sheets", true); btn.disabled = false; btn.innerText = "Guardar Recuerdo"; }).actualizarLugar(datos);
+    }
+    function actualizarZonasDado() {
+      const tipo = document.getElementById("tipoZonaDado").value; const selectZona = document.getElementById("zonaLugarDado"); selectZona.innerHTML = ""; 
+      let optCualquiera = document.createElement("option"); optCualquiera.value = "Cualquiera"; optCualquiera.text = tipo === "CDMX" ? "Cualquier delegación" : "Cualquier estado"; selectZona.appendChild(optCualquiera);
+      (tipo === "CDMX" ? zonasCDMX : zonasEstados).forEach(function(zona) { let option = document.createElement("option"); option.value = zona; option.text = zona; selectZona.appendChild(option); });
+    }
+    function prepararDado() { actualizarZonasDado(); document.getElementById("categoriaLugarDado").value = "Cualquiera"; cambiarPantalla('pantalla-dado-filtro'); }
+    function tirarDadoLugares() {
+      const estatusBuscado = document.getElementById('estatusLugarDado').value; const catBuscada = document.getElementById('categoriaLugarDado').value; const estrellasBuscadas = document.getElementById('estrellasLugarDado').value; const tipoZonaGeneral = document.getElementById('tipoZonaDado').value; const zonaBuscada = document.getElementById('zonaLugarDado').value;
+      cambiarPantalla('pantalla-dado-resultado'); document.getElementById('dado-cargando').style.display = 'block'; document.getElementById('dado-resultado-caja').style.display = 'none'; document.getElementById('btn-re-tirar').style.display = 'none';
+      google.script.run.withSuccessHandler(function(lugares) {
+        let filtrados = lugares;
+        if (estatusBuscado !== 'Cualquiera') { filtrados = filtrados.filter(l => (l.estatus || "").trim() === estatusBuscado); }
+        if (catBuscada !== 'Cualquiera') { filtrados = filtrados.filter(l => l.categoria === catBuscada); }
+        if (estrellasBuscadas !== 'Cualquiera' && estatusBuscado !== 'Por visitar') { let numStars = estrellasBuscadas.length; filtrados = filtrados.filter(l => (l.estatus || "").trim() === "Visitado" && l.calificacion && l.calificacion.length >= numStars); }
+        if (zonaBuscada !== 'Cualquiera') { filtrados = filtrados.filter(l => l.zona === zonaBuscada); } 
+        else { const listaValida = tipoZonaGeneral === "CDMX" ? zonasCDMX : zonasEstados; filtrados = filtrados.filter(l => listaValida.includes(l.zona)); }
+        if(!filtrados || filtrados.length === 0) { mostrarNotificacion("No hay lugares con esos filtros 🗺️", true); cambiarPantalla('pantalla-dado-filtro'); return; }
+        const elegido = filtrados[Math.floor(Math.random() * filtrados.length)];
+        setTimeout(function() {
+          document.getElementById('dado-cargando').style.display = 'none'; document.getElementById('dado-lugar-nombre').innerText = elegido.nombre; document.getElementById('dado-lugar-categoria').innerText = elegido.categoria; document.getElementById('dado-lugar-zona').innerText = "📍 " + elegido.zona; document.getElementById('dado-resultado-caja').style.display = 'block'; document.getElementById('btn-re-tirar').style.display = 'block'; document.getElementById('btn-re-tirar').onclick = function() { tirarDadoLugares(); };
+        }, 1500); 
+      }).obtenerLugaresBd();
+    }
+
+    function enviarAlBanco() {
+      if(!checkPareja()) return;
+      var pregunta = document.getElementById('input-nueva-pregunta').value.trim(); if (!pregunta) { mostrarNotificacion("Escribe la pregunta primero", true); return; }
+      var btn = document.getElementById('btnGuardarPregunta'); btn.disabled = true; btn.innerText = "Mandando a la bóveda...";
+      google.script.run.withSuccessHandler(function(res) {
+        if (typeof res === 'string' && res.startsWith("ERROR")) { mostrarNotificacion(res.replace("ERROR:", ""), true); } 
+        else { mostrarNotificacion("¡Aportación guardada! 🏦"); document.getElementById('input-nueva-pregunta').value = ""; cambiarPantalla('pantalla-preguntas-menu'); }
+        btn.disabled = false; btn.innerText = "Mandar al Banco 🏦";
+      }).withFailureHandler(function(err){ mostrarNotificacion("Error de conexión", true); btn.disabled = false; btn.innerText = "Mandar al Banco 🏦"; }).guardarEnBanco({ pregunta: pregunta, prioridad: "Alta" });
+    }
+    function cargarPreguntasPendientes() {
+      if(!checkPareja()) return;
+      cambiarPantalla('pantalla-responder-preguntas'); document.getElementById('contenedorPreguntasPendientes').innerHTML = "<p>Buscando la pregunta de hoy... ⏳</p>";
+      const me = Memoria.get('usuario_lovelink').toLowerCase().trim();
+      google.script.run.withSuccessHandler(function(lista) {
+        var cont = document.getElementById('contenedorPreguntasPendientes'); cont.innerHTML = "";
+        let pendientes = lista.filter(p => p.estatus_juego === 'Pendiente' && !p["resp_real_" + me]);
+        if(pendientes.length === 0) { cont.innerHTML = "<p>¡Estás al día! Espera la pregunta de mañana. 🎉</p>"; return; }
+        pendientes.forEach(p => {
+          let card = document.createElement("div"); card.className = "mini-tarjeta";
+          card.innerHTML = `<h4 class="mini-titulo">${p.pregunta}</h4><span class="mini-tag" style="background:#e1bee7; color:#4a148c;">💬 Pregunta del Día</span><br><button class="filtro-btn" style="background:#81c784; color:white; margin-top:10px;" onclick="abrirRespuestaDiaria('${p.id}', '${p.pregunta.replace(/'/g, "\\'")}')">Responder ✍️</button>`;
+          cont.appendChild(card);
+        });
+      }).obtenerPreguntasActivasBd();
+    }
+    function abrirRespuestaDiaria(id, pregunta) {
+      document.getElementById('hidden-abierta-id').value = id; document.getElementById('txt-pregunta-abierta').innerText = pregunta; document.getElementById('lbl-respuesta-pareja').innerText = `Lo que creo que responderá ${Memoria.get('pareja_lovelink') || "tu pareja"}:`;
+      document.getElementById('input-respuesta-mia').value = ""; document.getElementById('input-respuesta-pareja').value = ""; cambiarPantalla('pantalla-resolver-abierta');
+    }
+    function enviarRespuestaDiaria() {
+      var id = document.getElementById('hidden-abierta-id').value; var miResp = document.getElementById('input-respuesta-mia').value.trim(); var apuestaResp = document.getElementById('input-respuesta-pareja').value.trim(); var vis = document.getElementById('select-visibilidad-abierta').value;
+      if(!miResp || !apuestaResp) { mostrarNotificacion("Llena ambas cajas de respuesta", true); return; }
+      var monedas = vis === 'Público' ? 10 : 5; var btn = document.getElementById('btnEnviarRespuesta'); btn.disabled = true; btn.innerText = "Guardando...";
+      var datos = { id: id, usuario: Memoria.get('usuario_lovelink'), mi_respuesta: miResp, mi_apuesta: apuestaResp, visibilidad: vis, monedas: monedas };
+      google.script.run.withSuccessHandler(function(res){
+         mostrarNotificacion("¡Bloqueado! Ganaste " + monedas + " monedas 🪙"); btn.disabled = false; btn.innerText = "Guardar y Bloquear 🔒"; cargarPreguntasPendientes();
+      }).withFailureHandler(function(err){ mostrarNotificacion("Error de conexión", true); btn.disabled = false; btn.innerText = "Guardar y Bloquear 🔒"; }).guardarRespuestaDiaria(datos);
+    }
+    function cargarHistorialRespuestas() {
+      if(!checkPareja()) return;
+      cambiarPantalla('pantalla-historial-menu'); document.getElementById('contenedorHistorial').innerHTML = "<p>Buscando respuestas cruzadas... ⏳</p>";
+      const me = Memoria.get('usuario_lovelink').toLowerCase().trim();
+      google.script.run.withSuccessHandler(function(lista) {
+        var cont = document.getElementById('contenedorHistorial'); cont.innerHTML = "";
+        let contestadas = lista.filter(p => p.resp_real_yop !== "" && p.resp_real_amor !== "");
+        if(contestadas.length === 0) { cont.innerHTML = "<p style='text-align:center;'>Aún no hay preguntas contestadas por ambos. ¡Paciencia! 🕰️</p>"; return; }
+        contestadas.sort((a, b) => { return (b.fecha ? new Date(b.fecha) : new Date(0)) - (a.fecha ? new Date(a.fecha) : new Date(0)); });
+        contestadas.forEach(p => {
+          let miEval = me === "yop" ? p.eval_yop : p.eval_amor;
+          let fechaTexto = p.fecha ? new Date(p.fecha).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }) : "Fecha desconocida";
+          let itemLista = document.createElement("div");
+          itemLista.style.cssText = "padding:10px; border-bottom:1px solid #f8bbd0; cursor:pointer; display:flex; justify-content:space-between; align-items:center;";
+          itemLista.onclick = function() { abrirEvaluacion(p, fechaTexto); };
+          itemLista.innerHTML = `<div style="flex-grow: 1; overflow: hidden; margin-right: 10px;"><div style="font-size: 14px; color: #5d4037; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;">${p.pregunta}</div><div style="font-size: 11px; color: #ba68c8; margin-top: 3px;">📅 ${fechaTexto}</div></div><span style="font-size: 16px;" title="${miEval === "" ? 'Pendiente' : 'Evaluada'}">${miEval === "" ? "⏳" : "✅"}</span>`;
+          cont.appendChild(itemLista);
+        });
+      }).obtenerPreguntasActivasBd();
+    }
+    function abrirEvaluacion(p, fechaTexto) {
+      const me = Memoria.get('usuario_lovelink').toLowerCase().trim();
+      document.getElementById('hidden-eval-id').value = p.id; document.getElementById('txt-eval-pregunta').innerText = p.pregunta;
+      if(fechaTexto) { document.getElementById('txt-eval-fecha').innerText = "Respondida el: " + fechaTexto; document.getElementById('txt-eval-fecha').style.display = "block"; } else { document.getElementById('txt-eval-fecha').style.display = "none"; }
+      document.getElementById('txt-eval-mi-resp').innerText = me === "yop" ? p.resp_real_yop : p.resp_real_amor;
+      document.getElementById('txt-eval-su-apuesta').innerText = me === "yop" ? p.apuesta_amor : p.apuesta_yop;
+      document.getElementById('txt-eval-mi-apuesta').innerText = me === "yop" ? p.apuesta_yop : p.apuesta_amor;
+      let suRespReal = me === "yop" ? p.resp_real_amor : p.resp_real_yop; let suVisibilidad = me === "yop" ? p.vis_amor : p.vis_yop;
+      document.getElementById('txt-eval-su-resp').innerText = suVisibilidad === "Privado" ? "🔒 Decidió mantenerla en privado" : suRespReal;
+      let miEvaluacionHaciaEl = me === "yop" ? p.eval_yop : p.eval_amor; let suEvaluacionHaciaMi = me === "yop" ? p.eval_amor : p.eval_yop;
+      if(miEvaluacionHaciaEl === "") { document.getElementById('zona-calificar').style.display = "block"; document.getElementById('zona-ya-calificado').style.display = "none"; } 
+      else { document.getElementById('zona-calificar').style.display = "none"; document.getElementById('zona-ya-calificado').style.display = "block"; document.getElementById('txt-mi-calificacion').innerText = miEvaluacionHaciaEl; }
+      document.getElementById('txt-estado-su-calificacion').innerText = suEvaluacionHaciaMi === "" ? "Esperando a que tu pareja te califique... ⏳" : `¡Tu pareja dijo que tu apuesta fue: ${suEvaluacionHaciaMi}!`;
+      cambiarPantalla('pantalla-evaluar-respuestas');
+    }
+    function enviarEvaluacion() {
+      var id = document.getElementById('hidden-eval-id').value; var calif = document.getElementById('select-calificacion').value;
+      var monedas = calif === 'Sí' ? 5 : (calif === 'Más o menos' ? 3 : 0); var btn = document.getElementById('btnGuardarEvaluacion'); btn.disabled = true; btn.innerText = "Guardando...";
+      var datos = { id: id, evaluador: Memoria.get('usuario_lovelink'), calificacion: calif, monedas: monedas, evaluado: Memoria.get('pareja_lovelink') };
+      google.script.run.withSuccessHandler(function(res){ mostrarNotificacion("¡Calificación enviada!"); btn.disabled = false; btn.innerText = "Calificar a mi pareja ⚖️"; cargarHistorialRespuestas(); }).withFailureHandler(function(err){ mostrarNotificacion("Error de conexión", true); btn.disabled = false; btn.innerText = "Calificar a mi pareja ⚖️"; }).guardarEvaluacionPareja(datos);
+    }
+
+    function enviarCancion() {
+      var tit = document.getElementById('titulo-cancion').value.trim(); var link = document.getElementById('link-cancion').value.trim();
+      if (!tit || !link) { mostrarNotificacion("Falta el título o el link", true); return; }
+      var btn = document.getElementById('btnGuardarCancion'); btn.disabled = true; btn.innerText = "Guardando...";
+      var datos = { titulo: tit, link: link, mensaje: document.getElementById('mensaje-cancion').value, dedicada_por: Memoria.get('usuario_lovelink') };
+      google.script.run.withSuccessHandler(function(res){
+        if (typeof res === 'string' && res.startsWith("ERROR")) { mostrarNotificacion(res.replace("ERROR:", ""), true); btn.disabled = false; btn.innerText = "Guardar Canción 🎵"; return; }
+        mostrarNotificacion("¡Canción dedicada! 🎵"); document.getElementById('titulo-cancion').value = ""; document.getElementById('link-cancion').value = ""; document.getElementById('mensaje-cancion').value = ""; cambiarPantalla('pantalla-playlist-menu'); btn.disabled = false; btn.innerText = "Guardar Canción 🎵";
+      }).withFailureHandler(function(err){ mostrarNotificacion("Se perdió la conexión.", true); btn.disabled = false; btn.innerText = "Guardar Canción 🎵"; }).guardarCancion(datos);
+    }
+    function cargarPlaylist() {
+      cambiarPantalla('pantalla-ver-playlist'); document.getElementById('contenedorPlaylist').innerHTML = "<p>Cargando temazos... 🎧</p>";
+      google.script.run.withSuccessHandler(function(lista) {
+        var contenedor = document.getElementById('contenedorPlaylist'); contenedor.innerHTML = "";
+        if (lista.length === 0) { contenedor.innerHTML = "<p>Aún no hay canciones dedicadas.</p>"; return; }
+        lista.forEach(item => {
+          let card = document.createElement("div"); card.className = "mini-tarjeta";
+          let html = `<h4 class="mini-titulo" style="color:#ce93d8;">${item.titulo}</h4><span class="mini-tag" style="background:#e0e0e0; color:#5d4037;">De: ${item.dedicada_por}</span>`;
+          if(item.mensaje) html += `<p style="font-size:12px; font-style:italic; color:#8d6e63; margin:10px 0;">"${item.mensaje}"</p>`;
+          html += `<a href="${item.link}" target="_blank" class="btn-guardar" style="background-color:#ce93d8; display:block; text-align:center; text-decoration:none; margin-top:10px; padding:10px; font-size:14px;">▶️ Escuchar</a>`;
+          card.innerHTML = html; contenedor.appendChild(card);
+        });
+      }).obtenerPlaylistBd();
+    }
+
+    function prepararApuesta() { if(checkPareja()) cambiarPantalla('pantalla-apuestas'); }
+    function enviarApuesta() {
+      var prediccion = document.getElementById('prediccion').value; if(prediccion.trim() === "") { mostrarNotificacion("¡Escribe una predicción antes de guardar!", true); return; }
+      var btn = document.getElementById('btnGuardar'); btn.innerText = "Guardando..."; btn.disabled = true;
+      var datos = { quien: Memoria.get('usuario_lovelink') || "Nax", prediccion: prediccion, monedas: document.getElementById('monedas').value };
+      google.script.run.withSuccessHandler(function(respuesta) {
+        if (respuesta.startsWith("ERROR:")) { mostrarNotificacion("Rayos, algo falló en Sheets", true); } 
+        else {
+          mostrarNotificacion("¡Apuesta sellada! 🔒"); document.getElementById('prediccion').value = ""; document.getElementById('zona-resolucion').style.display = "none"; document.getElementById('btnEchamelo').style.display = "block"; document.getElementById('btnEchamelo').innerText = "🥁 Échamelo"; document.getElementById('btnEchamelo').disabled = false; cambiarPantalla('pantalla-espera-apuesta');
+        }
+        btn.innerText = "Guardar Apuesta"; btn.disabled = false;
+      }).guardarApuesta(datos);
+    }
+    let globalApuestaYo = null; let globalApuestaEl = null;
+    function jugarEchamelo() {
+      if (!checkPareja()) return;
+      var btn = document.getElementById('btnEchamelo'); btn.innerText = "Esperando resultados... 🥁"; btn.disabled = true;
+      const miNombre = Memoria.get('usuario_lovelink'); const suNombre = Memoria.get('pareja_lovelink');
+      google.script.run.withSuccessHandler(function(res) {
+        if (res && res.yo && res.el) {
+          globalApuestaYo = res.yo.quien === miNombre ? res.yo : res.el; globalApuestaEl = res.yo.quien === miNombre ? res.el : res.yo;
+          document.getElementById('res-prediccion-yo').innerText = '"' + globalApuestaYo.prediccion + '"'; document.getElementById('res-prediccion-el').innerText = '"' + globalApuestaEl.prediccion + '"';
+          btn.style.display = "none"; document.getElementById('zona-resolucion').style.display = "block";
+        } else { mostrarNotificacion("Falta que alguien apueste 👀", true); btn.innerText = "🥁 Échamelo"; btn.disabled = false; }
+      }).obtenerAmbasApuestasPendientes(miNombre, suNombre);
+    }
+    function confirmarResultados() {
+      var btn = document.getElementById('btnCalcularBalance'); btn.innerText = "Calculando... 🪙"; btn.disabled = true;
+      var resYo = document.getElementById('eval-yo').value; var resEl = document.getElementById('eval-el').value;
+      var gananciaYo = resYo === 'Atinó' ? globalApuestaYo.monedas : (resYo === 'Casi' ? globalApuestaYo.monedas / 2 : 0); var gananciaEl = resEl === 'Atinó' ? globalApuestaEl.monedas : (resEl === 'Casi' ? globalApuestaEl.monedas / 2 : 0);
+      var textoYo = "Tú apostaste por \"" + globalApuestaYo.prediccion + "\" y ganaste " + gananciaYo + " monedas."; var textoEl = "Tu pareja apostó por \"" + globalApuestaEl.prediccion + "\" y ganó " + gananciaEl + " monedas.";
+      google.script.run.withSuccessHandler(function(res) {
+         document.getElementById('txt-balance-yo').innerText = textoYo; document.getElementById('txt-balance-el').innerText = textoEl; cambiarPantalla('pantalla-balance-apuesta'); btn.innerText = "Ver Balance 🪙"; btn.disabled = false;
+      }).resolverAmbasApuestas(globalApuestaYo.id, resYo, globalApuestaEl.id, resEl);
+    }
+    </script>
+  </body>
+</html>
