@@ -572,25 +572,44 @@
       var pareja = document.getElementById('login-pareja').value.trim();
       if(usr.length < 3) { mostrarNotificacion("Escribe tu apodo", true); return; }
       if(pin.length !== 4) { mostrarNotificacion("El PIN debe ser de 4 números", true); return; }
+      
       var btn = document.getElementById('btnLogin'); btn.disabled = true; btn.innerText = "Cifrando...";
       const msgBuffer = new TextEncoder().encode(pin);
       const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
       const hashArray = Array.from(new Uint8Array(hashBuffer));
       const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      
       btn.innerText = "Verificando...";
-      var datos = { usuario: usr, pinHash: hashHex, pareja: pareja };
+      var datos = { usuario: usr.toLowerCase(), pinHash: hashHex, pareja: pareja };
+      
       google.script.run.withSuccessHandler(function(res) {
         if(res.startsWith("ERROR")) {
            mostrarNotificacion(res, true); btn.disabled = false; btn.innerText = "Entrar 🚀";
         } else {
            mostrarNotificacion("¡Acceso concedido! 🔓");
+           
+           // Limpieza y forzado de memoria
            Memoria.set('usuario_lovelink', usr);
            if(pareja) Memoria.set('pareja_lovelink', pareja);
-           var racha = res.split("EXITO: ")[1] || "0"; Memoria.set('racha_lovelink', racha); document.getElementById('txt-racha').innerText = racha;
-           document.getElementById('login-pin').value = ""; cargarDatosPerfil(); cambiarPantalla('pantalla-menu');
+           
+           // Asignar avatar por default si no tiene uno guardado
+           if(!Memoria.get('avatar_estilo') || Memoria.get('avatar_estilo') === "") {
+               Memoria.set('avatar_estilo', 'https://api.dicebear.com/7.x/lorelei/svg?seed=' + usr + '&backgroundColor=f8bbd0');
+           }
+           
+           var racha = res.split("EXITO: ")[1] || "0"; 
+           Memoria.set('racha_lovelink', racha); 
+           document.getElementById('txt-racha').innerText = racha;
+           document.getElementById('login-pin').value = ""; 
+           
+           cargarDatosPerfil(); 
+           cambiarPantalla('pantalla-menu');
            btn.disabled = false; btn.innerText = "Entrar 🚀";
         }
-      }).withFailureHandler(function(err){ mostrarNotificacion("Error de conexión", true); btn.disabled = false; btn.innerText = "Entrar 🚀"; }).loginOUsuarioNuevo(datos);
+      }).withFailureHandler(function(err){ 
+         mostrarNotificacion("Error de conexión (CORS). Intenta de nuevo.", true); 
+         btn.disabled = false; btn.innerText = "Entrar 🚀"; 
+      }).loginOUsuarioNuevo(datos);
     }
 
     function abrirRewind() {
