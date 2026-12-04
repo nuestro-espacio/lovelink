@@ -472,10 +472,22 @@
 
     <!-- JAVASCRIPT Y CONEXIÓN API -->
     <script>
+    // =========================================================
+    // VERSIÓN DE LA APP
+    // ==========================================
+    const APP_VERSION = "v2.0.1"; // <-- Cambia esto cada vez que subas a GitHub
+    document.addEventListener("DOMContentLoaded", function() {
+        // Mostrar versión en el menú
+        let versionTag = document.createElement("p");
+        versionTag.style.cssText = "font-size: 10px; color: #bcaaa4; margin-top: -15px; margin-bottom: 20px;";
+        versionTag.innerText = "Versión: " + APP_VERSION;
+        let menuTitle = document.querySelector("#pantalla-menu p");
+        menuTitle.parentNode.insertBefore(versionTag, menuTitle.nextSibling);
+    });
+
     const API_URL = "https://script.google.com/macros/s/AKfycbzvGgmfq_HzIKVicbQiOBIlrdGbf2f0rWKIhPJABR-9I7wuWu3Suhi12jBXcsk4mQv1AQ/exec";
 
-    const google = {
-      script: {
+    const google = {      script: {
         run: {
           withSuccessHandler: function(onSuccess) {
             const generador = (exito, falla) => {
@@ -489,7 +501,7 @@
                 'guardarLugar', 'obtenerLugaresBd', 'actualizarLugar', 'agregarComentarioLugarBd',
                 'guardarEnBanco', 'obtenerPreguntasActivasBd', 'guardarRespuestaDiaria', 'guardarEvaluacionPareja',
                 'guardarCancion', 'obtenerPlaylistBd', 'guardarApuesta', 'obtenerAmbasApuestasPendientes',
-                'resolverAmbasApuestas', 'subirImagenDrive'
+                'resolverAmbasApuestas', 'subirImagenDrive', 'actualizarPareja' // <-- NUEVO ENDPOINT
               ];
               endpoints.forEach(accion => {
                 runner[accion] = function(...args) {
@@ -674,10 +686,34 @@
       }
     }
     function guardarPerfil() {
-      const usuario = document.getElementById('input-usuario').value.trim(); const pareja = document.getElementById('input-pareja').value.trim();
+      const usuario = document.getElementById('input-usuario').value.trim(); 
+      const pareja = document.getElementById('input-pareja').value.trim();
       if(usuario.length < 3) { mostrarNotificacion("Tu apodo debe tener al menos 3 letras", true); return; }
+      
+      // Validación de cambio de pareja
+      const parejaGuardada = Memoria.get('pareja_lovelink') || "";
+      if(pareja !== "" && parejaGuardada !== "" && pareja !== parejaGuardada) {
+         mostrarModal(
+           "⚠️ ¿Cambiar Pareja?", 
+           "¿Estás segur@ de cambiar tu pareja? Se perderán las conexiones con los datos de tu pareja anterior.",
+           "Sí, cambiar", 
+           "#ef5350", 
+           function() { procesarGuardadoPerfil(usuario, pareja); }
+         );
+      } else {
+         procesarGuardadoPerfil(usuario, pareja);
+      }
+    }
+
+    function procesarGuardadoPerfil(usuario, pareja) {
       var btn = document.getElementById('btnGuardarPerfil'); btn.disabled = true;
       var inputFoto = document.getElementById('input-foto-perfil'); var hiddenUrl = document.getElementById('hidden-avatar-url').value;
+      
+      // Actualizar en backend si cambió la pareja
+      if(pareja !== (Memoria.get('pareja_lovelink') || "")) {
+         google.script.run.actualizarPareja({usuario: usuario, nuevaPareja: pareja});
+      }
+
       if (inputFoto.files.length > 0 && hiddenUrl === "pendiente") {
         btn.innerText = "Subiendo foto..."; var dataInfo = document.getElementById('avatar-preview').src.split(',');
         var obj = { nombre: "Avatar_" + usuario + "_" + new Date().getTime(), tipo: dataInfo[0].match(/:([^;]+);/)[1], base64: dataInfo[1] };
