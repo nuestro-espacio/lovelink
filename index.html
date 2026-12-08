@@ -476,6 +476,16 @@
     // VERSIÓN DE LA APP
     // ==========================================
     const APP_VERSION = "v2.0.1"; // <-- Cambia esto cada vez que subas a GitHub
+    
+    // Conectar el Service Worker para volverla PWA real
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('✅ Service Worker activo'))
+          .catch(err => console.error('❌ Error del Service Worker', err));
+      });
+    }
+
     document.addEventListener("DOMContentLoaded", function() {
         // Mostrar versión en el menú
         let versionTag = document.createElement("p");
