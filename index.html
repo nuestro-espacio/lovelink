@@ -475,7 +475,7 @@
     // =========================================================
     // VERSIÓN DE LA APP
     // ==========================================
-    const APP_VERSION = "v2.0.1"; // <-- Cambia esto cada vez que subas a GitHub
+    const APP_VERSION = "v2.2"; 
     
     // Conectar el Service Worker para volverla PWA real
     if ('serviceWorker' in navigator) {
@@ -1063,6 +1063,11 @@
       var monedas = vis === 'Público' ? 10 : 5; var btn = document.getElementById('btnEnviarRespuesta'); btn.disabled = true; btn.innerText = "Guardando...";
       var datos = { id: id, usuario: Memoria.get('usuario_lovelink'), mi_respuesta: miResp, mi_apuesta: apuestaResp, visibilidad: vis, monedas: monedas };
       google.script.run.withSuccessHandler(function(res){
+         if (typeof res === 'string' && res.startsWith("EXITO:")) {
+           var nuevaRacha = res.split("EXITO:")[1].trim();
+           Memoria.set('racha_lovelink', nuevaRacha);
+           document.getElementById('txt-racha').innerText = nuevaRacha;
+         }
          mostrarNotificacion("¡Bloqueado! Ganaste " + monedas + " monedas 🪙"); btn.disabled = false; btn.innerText = "Guardar y Bloquear 🔒"; cargarPreguntasPendientes();
       }).withFailureHandler(function(err){ mostrarNotificacion("Error de conexión", true); btn.disabled = false; btn.innerText = "Guardar y Bloquear 🔒"; }).guardarRespuestaDiaria(datos);
     }
