@@ -477,7 +477,7 @@
     // =========================================================
     // VERSIÓN DE LA APP
     // ==========================================
-    const APP_VERSION = "v2.7"; 
+    const APP_VERSION = "v2.8"; 
     
     // Conectar el Service Worker para volverla PWA real
     if ('serviceWorker' in navigator) {
@@ -589,6 +589,13 @@
     function checkPareja() {
       if (!Memoria.get('pareja_lovelink')) { mostrarNotificacion("Agrega el apodo de tu pareja en tu perfil para hacer esto", true); return false; }
       return true;
+    }
+
+    function esDeMiPareja(nombreCreador) {
+      const creador = String(nombreCreador || "").toLowerCase().trim();
+      const me = String(Memoria.get('usuario_lovelink') || "").toLowerCase().trim();
+      const pareja = String(Memoria.get('pareja_lovelink') || "").toLowerCase().trim();
+      return creador === me || (pareja !== "" && creador === pareja);
     }
 
     document.addEventListener("DOMContentLoaded", function() {
@@ -800,13 +807,15 @@
     function cargarWishlist(tipo) {
       if ((tipo === 'pareja' || tipo === 'compras') && !checkPareja()) return;
       cambiarPantalla('pantalla-ver-wishlist'); document.getElementById('contenedorWishlist').innerHTML = "<p>Cargando lista... 🎁</p>";
-      const me = Memoria.get('usuario_lovelink'); const pareja = Memoria.get('pareja_lovelink');
+      const me = (Memoria.get('usuario_lovelink') || "").toLowerCase().trim();
+      const parejaRaw = Memoria.get('pareja_lovelink') || "";
+      const pareja = parejaRaw.toLowerCase().trim();
       google.script.run.withSuccessHandler(function(lista) {
         var contenedor = document.getElementById('contenedorWishlist'); contenedor.innerHTML = "";
         let filtrada = [];
-        if (tipo === 'mi') { document.getElementById('titulo-wishlist-view').innerText = "👀 Mi Wishlist"; filtrada = lista.filter(i => i.agregado_por === me && i.estatus === "Deseado"); } 
-        else if (tipo === 'pareja') { document.getElementById('titulo-wishlist-view').innerText = "👀 Wishlist de " + pareja; filtrada = lista.filter(i => i.agregado_por === pareja && i.visibilidad === "Público" && i.estatus === "Deseado"); } 
-        else if (tipo === 'compras') { document.getElementById('titulo-wishlist-view').innerText = "🛍️ Mis Compras Secretas"; filtrada = lista.filter(i => i.comprado_por === me); }
+        if (tipo === 'mi') { document.getElementById('titulo-wishlist-view').innerText = "👀 Mi Wishlist"; filtrada = lista.filter(i => String(i.agregado_por).toLowerCase().trim() === me && i.estatus === "Deseado"); } 
+        else if (tipo === 'pareja') { document.getElementById('titulo-wishlist-view').innerText = "👀 Wishlist de " + parejaRaw; filtrada = lista.filter(i => String(i.agregado_por).toLowerCase().trim() === pareja && i.visibilidad === "Público" && i.estatus === "Deseado"); } 
+        else if (tipo === 'compras') { document.getElementById('titulo-wishlist-view').innerText = "🛍️ Mis Compras Secretas"; filtrada = lista.filter(i => String(i.comprado_por).toLowerCase().trim() === me); }
         if (filtrada.length === 0) { contenedor.innerHTML = "<p>No hay nada por aquí aún.</p>"; return; }
         filtrada.forEach(item => {
           let div = document.createElement("div"); div.className = "mini-tarjeta";
@@ -844,7 +853,7 @@
       tipoVistaPelis = tipo; cambiarPantalla('pantalla-ver-pelis'); document.getElementById('contenedorPelis').innerHTML = "<p>Cargando cartelera... 🍿</p>";
       document.getElementById('titulo-pelis-view').innerText = tipo === 'por_ver' ? "👀 Por ver" : "⭐ Ya vistas"; document.getElementById('filtros-pelis').style.display = 'block';
       document.getElementById('filtro-cat-pelis').value = "Todas"; document.getElementById('filtro-gen-pelis').value = "Todos"; document.getElementById('filtro-plat-pelis').value = "Todas";
-      google.script.run.withSuccessHandler(function(lista) { bdPelis = lista; renderizarPelis(); }).obtenerPelisBd();
+      google.script.run.withSuccessHandler(function(lista) { bdPelis = lista.filter(p => esDeMiPareja(p.agregado_por)); renderizarPelis(); }).obtenerPelisBd();
     }
     function renderizarPelis() {
       var contenedor = document.getElementById('contenedorPelis'); contenedor.innerHTML = "";
@@ -895,8 +904,8 @@
         document.getElementById('txt-mis-monedas').innerText = monedas;
         google.script.run.withSuccessHandler(function(cupones) {
           const cont = document.getElementById('contenedorCupones'); cont.innerHTML = "";
-          let disponibles = cupones.filter(c => c.estatus === "Disponible"); let misDeudas = cupones.filter(c => c.estatus === "Cobrado" && String(c.creado_por).toLowerCase().trim() === me); let misPremios = cupones.filter(c => c.estatus === "Cobrado" && String(c.para_quien).toLowerCase().trim() === me);
-          if (misPremios.length > 0) {
+          cupones = cupones.filter(c => esDeMiPareja(c.creado_por));
+          let disponibles = cupones.filter(c => c.estatus === "Disponible"); let misDeudas = cupones.filter(c => c.estatus === "Cobrado" && String(c.creado_por).toLowerCase().trim() === me); let misPremios = cupones.filter(c => c.estatus === "Cobrado" && String(c.para_quien).toLowerCase().trim() === me);          if (misPremios.length > 0) {
             let tituloPremios = document.createElement("h3"); tituloPremios.innerText = "¡Te deben estos premios! 🎁"; cont.appendChild(tituloPremios);
             misPremios.forEach(c => { let card = document.createElement("div"); card.className = "mini-tarjeta"; card.style.border = "2px solid #4fc3f7"; card.innerHTML = `<h4 class='mini-titulo'>${c.descripcion}</h4><span class='mini-tag' style='background:#4fc3f7; color:white;'>Lo debe: ${c.creado_por}</span><br><button class="filtro-btn" style="background:#81c784; color:white; margin-top:10px;" onclick="cambiarEstatusCupon('${c.id}', 'Cumplido')">¡Ya lo recibí! ✅</button>`; cont.appendChild(card); }); cont.appendChild(document.createElement("hr"));
           }
@@ -916,7 +925,7 @@
             card.innerHTML = html; cont.appendChild(card);
           });
         }).obtenerCuponesBd();
-      }).obtenerMonedas(meRaw);
+      }).obtenerMonedas(me);
     }
     function comprarCupon(id, costo, desc) {
        mostrarModal("🛍️ Comprar Cupón", "¿Seguro que quieres gastar " + costo + " monedas en: " + desc + "?", "Sí, comprar", "#ba68c8", function() {
@@ -953,7 +962,7 @@
       (tipo === "CDMX" ? zonasCDMX : zonasEstados).forEach(function(zona) { let option = document.createElement("option"); option.value = zona; option.text = zona; selectZona.appendChild(option); });
       renderizarGaleria(); 
     }
-    function abrirGaleria() { cambiarPantalla('pantalla-galeria'); document.getElementById('estadoCarga').innerText = "Abriendo el mapa... 🗺️"; document.getElementById('contenedorLugares').innerHTML = ""; google.script.run.withSuccessHandler(function(lugares) { bdLugares = lugares; renderizarGaleria(); }).obtenerLugaresBd(); }
+    function abrirGaleria() { cambiarPantalla('pantalla-galeria'); document.getElementById('estadoCarga').innerText = "Abriendo el mapa... 🗺️"; document.getElementById('contenedorLugares').innerHTML = ""; google.script.run.withSuccessHandler(function(lugares) { bdLugares = lugares.filter(l => esDeMiPareja(l.quien)); renderizarGaleria(); }).obtenerLugaresBd(); }
     function filtrarCategoria(cat, btn) { categoriaSeleccionada = cat; document.querySelectorAll('#contenedorFiltros .filtro-btn').forEach(function(b) { b.classList.remove('activo'); }); btn.classList.add('activo'); renderizarGaleria(); }
     function renderizarGaleria() {
       const zonaActual = document.getElementById('filtroZonaGaleria').value; const estatusActual = document.getElementById('filtroEstatusGaleria').value; const buscador = document.getElementById('filtroBuscadorGaleria').value.toLowerCase();
@@ -1038,7 +1047,7 @@
       const estatusBuscado = document.getElementById('estatusLugarDado').value; const catBuscada = document.getElementById('categoriaLugarDado').value; const estrellasBuscadas = document.getElementById('estrellasLugarDado').value; const tipoZonaGeneral = document.getElementById('tipoZonaDado').value; const zonaBuscada = document.getElementById('zonaLugarDado').value;
       cambiarPantalla('pantalla-dado-resultado'); document.getElementById('dado-cargando').style.display = 'block'; document.getElementById('dado-resultado-caja').style.display = 'none'; document.getElementById('btn-re-tirar').style.display = 'none';
       google.script.run.withSuccessHandler(function(lugares) {
-        let filtrados = lugares;
+        let filtrados = lugares.filter(l => esDeMiPareja(l.quien));
         if (estatusBuscado !== 'Cualquiera') { filtrados = filtrados.filter(l => (l.estatus || "").trim() === estatusBuscado); }
         if (catBuscada !== 'Cualquiera') { filtrados = filtrados.filter(l => l.categoria === catBuscada); }
         if (estrellasBuscadas !== 'Cualquiera' && estatusBuscado !== 'Por visitar') { let numStars = estrellasBuscadas.length; filtrados = filtrados.filter(l => (l.estatus || "").trim() === "Visitado" && l.calificacion && l.calificacion.length >= numStars); }
@@ -1071,9 +1080,11 @@
       cambiarPantalla('pantalla-responder-preguntas');
       document.getElementById('contenedorPreguntasPendientes').innerHTML = "<p>Buscando la pregunta de hoy... ⏳</p>";
       document.getElementById('paginacionPreguntas').innerHTML = "";
-      const me = Memoria.get('usuario_lovelink').toLowerCase().trim();
+      const me = (Memoria.get('usuario_lovelink') || "").toLowerCase().trim();
+      const pareja = (Memoria.get('pareja_lovelink') || "").toLowerCase().trim();
+      const soyUno = me <= pareja;
       google.script.run.withSuccessHandler(function(lista) {
-        bdPreguntasPendientes = lista.filter(p => p.estatus_juego === 'Pendiente' && !p["resp_real_" + me]);
+        bdPreguntasPendientes = lista.filter(p => p.estatus_juego === 'Pendiente' && !(soyUno ? p.resp_real_1 : p.resp_real_2));
         paginaPreguntasActual = 1;
         renderizarPreguntasPendientes();
       }).obtenerPreguntasActivasBd();
@@ -1120,7 +1131,7 @@
       var id = document.getElementById('hidden-abierta-id').value; var miResp = document.getElementById('input-respuesta-mia').value.trim(); var apuestaResp = document.getElementById('input-respuesta-pareja').value.trim(); var vis = document.getElementById('select-visibilidad-abierta').value;
       if(!miResp || !apuestaResp) { mostrarNotificacion("Llena ambas cajas de respuesta", true); return; }
       var monedas = vis === 'Público' ? 10 : 5; var btn = document.getElementById('btnEnviarRespuesta'); btn.disabled = true; btn.innerText = "Guardando...";
-      var datos = { id: id, usuario: Memoria.get('usuario_lovelink'), mi_respuesta: miResp, mi_apuesta: apuestaResp, visibilidad: vis, monedas: monedas };
+      var datos = { id: id, usuario: Memoria.get('usuario_lovelink'), pareja: Memoria.get('pareja_lovelink'), mi_respuesta: miResp, mi_apuesta: apuestaResp, visibilidad: vis, monedas: monedas };
       google.script.run.withSuccessHandler(function(res){
          if (typeof res === 'string' && res.startsWith("EXITO:")) {
            var nuevaRacha = res.split("EXITO:")[1].trim();
@@ -1133,14 +1144,16 @@
     function cargarHistorialRespuestas() {
       if(!checkPareja()) return;
       cambiarPantalla('pantalla-historial-menu'); document.getElementById('contenedorHistorial').innerHTML = "<p>Buscando respuestas cruzadas... ⏳</p>";
-      const me = Memoria.get('usuario_lovelink').toLowerCase().trim();
+      const me = (Memoria.get('usuario_lovelink') || "").toLowerCase().trim();
+      const pareja = (Memoria.get('pareja_lovelink') || "").toLowerCase().trim();
+      const soyUno = me <= pareja;
       google.script.run.withSuccessHandler(function(lista) {
         var cont = document.getElementById('contenedorHistorial'); cont.innerHTML = "";
-        let contestadas = lista.filter(p => p.resp_real_yop !== "" && p.resp_real_amor !== "");
+        let contestadas = lista.filter(p => p.resp_real_1 !== "" && p.resp_real_2 !== "");
         if(contestadas.length === 0) { cont.innerHTML = "<p style='text-align:center;'>Aún no hay preguntas contestadas por ambos. ¡Paciencia! 🕰️</p>"; return; }
         contestadas.sort((a, b) => { return (b.fecha ? new Date(b.fecha) : new Date(0)) - (a.fecha ? new Date(a.fecha) : new Date(0)); });
         contestadas.forEach(p => {
-          let miEval = me === "yop" ? p.eval_yop : p.eval_amor;
+          let miEval = soyUno ? p.eval_1 : p.eval_2;
           let fechaTexto = p.fecha ? new Date(p.fecha).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }) : "Fecha desconocida";
           let itemLista = document.createElement("div");
           itemLista.style.cssText = "padding:10px; border-bottom:1px solid #f8bbd0; cursor:pointer; display:flex; justify-content:space-between; align-items:center;";
@@ -1151,15 +1164,17 @@
       }).obtenerPreguntasActivasBd();
     }
     function abrirEvaluacion(p, fechaTexto) {
-      const me = Memoria.get('usuario_lovelink').toLowerCase().trim();
+      const me = (Memoria.get('usuario_lovelink') || "").toLowerCase().trim();
+      const pareja = (Memoria.get('pareja_lovelink') || "").toLowerCase().trim();
+      const soyUno = me <= pareja;
       document.getElementById('hidden-eval-id').value = p.id; document.getElementById('txt-eval-pregunta').innerText = p.pregunta;
       if(fechaTexto) { document.getElementById('txt-eval-fecha').innerText = "Respondida el: " + fechaTexto; document.getElementById('txt-eval-fecha').style.display = "block"; } else { document.getElementById('txt-eval-fecha').style.display = "none"; }
-      document.getElementById('txt-eval-mi-resp').innerText = me === "yop" ? p.resp_real_yop : p.resp_real_amor;
-      document.getElementById('txt-eval-su-apuesta').innerText = me === "yop" ? p.apuesta_amor : p.apuesta_yop;
-      document.getElementById('txt-eval-mi-apuesta').innerText = me === "yop" ? p.apuesta_yop : p.apuesta_amor;
-      let suRespReal = me === "yop" ? p.resp_real_amor : p.resp_real_yop; let suVisibilidad = me === "yop" ? p.vis_amor : p.vis_yop;
+      document.getElementById('txt-eval-mi-resp').innerText = soyUno ? p.resp_real_1 : p.resp_real_2;
+      document.getElementById('txt-eval-su-apuesta').innerText = soyUno ? p.apuesta_2 : p.apuesta_1;
+      document.getElementById('txt-eval-mi-apuesta').innerText = soyUno ? p.apuesta_1 : p.apuesta_2;
+      let suRespReal = soyUno ? p.resp_real_2 : p.resp_real_1; let suVisibilidad = soyUno ? p.vis_2 : p.vis_1;
       document.getElementById('txt-eval-su-resp').innerText = suVisibilidad === "Privado" ? "🔒 Decidió mantenerla en privado" : suRespReal;
-      let miEvaluacionHaciaEl = me === "yop" ? p.eval_yop : p.eval_amor; let suEvaluacionHaciaMi = me === "yop" ? p.eval_amor : p.eval_yop;
+      let miEvaluacionHaciaEl = soyUno ? p.eval_1 : p.eval_2; let suEvaluacionHaciaMi = soyUno ? p.eval_2 : p.eval_1;
       if(miEvaluacionHaciaEl === "") { document.getElementById('zona-calificar').style.display = "block"; document.getElementById('zona-ya-calificado').style.display = "none"; } 
       else { document.getElementById('zona-calificar').style.display = "none"; document.getElementById('zona-ya-calificado').style.display = "block"; document.getElementById('txt-mi-calificacion').innerText = miEvaluacionHaciaEl; }
       document.getElementById('txt-estado-su-calificacion').innerText = suEvaluacionHaciaMi === "" ? "Esperando a que tu pareja te califique... ⏳" : `¡Tu pareja dijo que tu apuesta fue: ${suEvaluacionHaciaMi}!`;
@@ -1186,8 +1201,9 @@
       cambiarPantalla('pantalla-ver-playlist'); document.getElementById('contenedorPlaylist').innerHTML = "<p>Cargando temazos... 🎧</p>";
       google.script.run.withSuccessHandler(function(lista) {
         var contenedor = document.getElementById('contenedorPlaylist'); contenedor.innerHTML = "";
-        if (lista.length === 0) { contenedor.innerHTML = "<p>Aún no hay canciones dedicadas.</p>"; return; }
-        lista.forEach(item => {
+        let filtrada = lista.filter(item => esDeMiPareja(item.dedicada_por));
+        if (filtrada.length === 0) { contenedor.innerHTML = "<p>Aún no hay canciones dedicadas.</p>"; return; }
+        filtrada.forEach(item => {
           let card = document.createElement("div"); card.className = "mini-tarjeta";
           let html = `<h4 class="mini-titulo" style="color:#ce93d8;">${item.titulo}</h4><span class="mini-tag" style="background:#e0e0e0; color:#5d4037;">De: ${item.dedicada_por}</span>`;
           if(item.mensaje) html += `<p style="font-size:12px; font-style:italic; color:#8d6e63; margin:10px 0;">"${item.mensaje}"</p>`;
@@ -1217,7 +1233,7 @@
       const miNombre = Memoria.get('usuario_lovelink'); const suNombre = Memoria.get('pareja_lovelink');
       google.script.run.withSuccessHandler(function(res) {
         if (res && res.yo && res.el) {
-          globalApuestaYo = res.yo.quien === miNombre ? res.yo : res.el; globalApuestaEl = res.yo.quien === miNombre ? res.el : res.yo;
+          globalApuestaYo = res.yo; globalApuestaEl = res.el;
           document.getElementById('res-prediccion-yo').innerText = '"' + globalApuestaYo.prediccion + '"'; document.getElementById('res-prediccion-el').innerText = '"' + globalApuestaEl.prediccion + '"';
           btn.style.display = "none"; document.getElementById('zona-resolucion').style.display = "block";
         } else { mostrarNotificacion("Falta que alguien apueste 👀", true); btn.innerText = "🥁 Échamelo"; btn.disabled = false; }
