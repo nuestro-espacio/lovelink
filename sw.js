@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lovelink-v2.7'; 
+const CACHE_NAME = 'lovelink-v2.9'; 
 const urlsToCache = [
   './',
   './index.html',
