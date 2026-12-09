@@ -18,6 +18,7 @@
       body { font-family: 'Comfortaa', cursive; background-color: #fce4ec; color: #5d4037; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
       .tarjeta { background: white; border-radius: 25px; padding: 30px; box-shadow: 0 10px 20px rgba(236, 64, 122, 0.15); text-align: center; max-width: 400px; width: 100%; margin-top: 10px; }
       h1, h2, h3 { color: #ec407a; margin-bottom: 5px; }
+      .tarjeta > h2 { position: sticky; top: 0; background: white; padding: 12px 0 10px 0; margin-top: 0; z-index: 20; border-bottom: 2px solid #fce4ec; }
       p { font-size: 14px; color: #8d6e63; margin-bottom: 25px; }
       .grid-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
       .btn-menu { background-color: #ffb74d; color: white; border: none; border-radius: 20px; padding: 20px 10px; font-size: 15px; font-family: 'Comfortaa', cursive; font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: transform 0.2s; display: flex; flex-direction: column; align-items: center; gap: 8px; }
@@ -372,6 +373,7 @@
     <div id="pantalla-responder-preguntas" class="tarjeta pantalla">
       <h2>🤔 Pregunta del Día</h2>
       <div id="contenedorPreguntasPendientes" class="grid-galeria"></div>
+      <div id="paginacionPreguntas" style="display:flex; justify-content:center; align-items:center; gap:10px; margin-top:15px;"></div>
       <button class="btn-volver" onclick="cambiarPantalla('pantalla-preguntas-menu')">Regresar</button>
     </div>
     <div id="pantalla-resolver-abierta" class="tarjeta pantalla">
@@ -1060,21 +1062,56 @@
         btn.disabled = false; btn.innerText = "Mandar al Banco 🏦";
       }).withFailureHandler(function(err){ mostrarNotificacion("Error de conexión", true); btn.disabled = false; btn.innerText = "Mandar al Banco 🏦"; }).guardarEnBanco({ pregunta: pregunta, prioridad: "Alta" });
     }
+    let bdPreguntasPendientes = [];
+    let paginaPreguntasActual = 1;
+    const PREGUNTAS_POR_PAGINA = 5;
+
     function cargarPreguntasPendientes() {
       if(!checkPareja()) return;
-      cambiarPantalla('pantalla-responder-preguntas'); document.getElementById('contenedorPreguntasPendientes').innerHTML = "<p>Buscando la pregunta de hoy... ⏳</p>";
+      cambiarPantalla('pantalla-responder-preguntas');
+      document.getElementById('contenedorPreguntasPendientes').innerHTML = "<p>Buscando la pregunta de hoy... ⏳</p>";
+      document.getElementById('paginacionPreguntas').innerHTML = "";
       const me = Memoria.get('usuario_lovelink').toLowerCase().trim();
       google.script.run.withSuccessHandler(function(lista) {
-        var cont = document.getElementById('contenedorPreguntasPendientes'); cont.innerHTML = "";
-        let pendientes = lista.filter(p => p.estatus_juego === 'Pendiente' && !p["resp_real_" + me]);
-        if(pendientes.length === 0) { cont.innerHTML = "<p>¡Estás al día! Espera la pregunta de mañana. 🎉</p>"; return; }
-        pendientes.forEach(p => {
-          let card = document.createElement("div"); card.className = "mini-tarjeta";
-          card.innerHTML = `<h4 class="mini-titulo">${p.pregunta}</h4><span class="mini-tag" style="background:#e1bee7; color:#4a148c;">💬 Pregunta del Día</span><br><button class="filtro-btn" style="background:#81c784; color:white; margin-top:10px;" onclick="abrirRespuestaDiaria('${p.id}', '${p.pregunta.replace(/'/g, "\\'")}')">Responder ✍️</button>`;
-          cont.appendChild(card);
-        });
+        bdPreguntasPendientes = lista.filter(p => p.estatus_juego === 'Pendiente' && !p["resp_real_" + me]);
+        paginaPreguntasActual = 1;
+        renderizarPreguntasPendientes();
       }).obtenerPreguntasActivasBd();
     }
+
+    function renderizarPreguntasPendientes() {
+      var cont = document.getElementById('contenedorPreguntasPendientes');
+      var pag = document.getElementById('paginacionPreguntas');
+      cont.innerHTML = "";
+      pag.innerHTML = "";
+      if(bdPreguntasPendientes.length === 0) { cont.innerHTML = "<p>¡Estás al día! Espera la pregunta de mañana. 🎉</p>"; return; }
+
+      var totalPaginas = Math.ceil(bdPreguntasPendientes.length / PREGUNTAS_POR_PAGINA);
+      if (paginaPreguntasActual > totalPaginas) paginaPreguntasActual = totalPaginas;
+      var inicio = (paginaPreguntasActual - 1) * PREGUNTAS_POR_PAGINA;
+      var paginaActual = bdPreguntasPendientes.slice(inicio, inicio + PREGUNTAS_POR_PAGINA);
+
+      paginaActual.forEach(p => {
+        let card = document.createElement("div"); card.className = "mini-tarjeta";
+        card.innerHTML = `<h4 class="mini-titulo">${p.pregunta}</h4><span class="mini-tag" style="background:#e1bee7; color:#4a148c;">💬 Pregunta del Día</span><br><button class="filtro-btn" style="background:#81c784; color:white; margin-top:10px;" onclick="abrirRespuestaDiaria('${p.id}', '${p.pregunta.replace(/'/g, "\\'")}')">Responder ✍️</button>`;
+        cont.appendChild(card);
+      });
+
+      if (totalPaginas > 1) {
+        pag.innerHTML = `
+          <button class="filtro-btn" ${paginaPreguntasActual === 1 ? 'disabled style="opacity:0.4;"' : ''} onclick="cambiarPaginaPreguntas(-1)">⬅️ Anterior</button>
+          <span style="font-size:12px; font-weight:bold; color:#ec407a;">${paginaPreguntasActual} / ${totalPaginas}</span>
+          <button class="filtro-btn" ${paginaPreguntasActual === totalPaginas ? 'disabled style="opacity:0.4;"' : ''} onclick="cambiarPaginaPreguntas(1)">Siguiente ➡️</button>
+        `;
+      }
+    }
+
+    function cambiarPaginaPreguntas(delta) {
+      paginaPreguntasActual += delta;
+      renderizarPreguntasPendientes();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function abrirRespuestaDiaria(id, pregunta) {
       document.getElementById('hidden-abierta-id').value = id; document.getElementById('txt-pregunta-abierta').innerText = pregunta; document.getElementById('lbl-respuesta-pareja').innerText = `Lo que creo que responderá ${Memoria.get('pareja_lovelink') || "tu pareja"}:`;
       document.getElementById('input-respuesta-mia').value = ""; document.getElementById('input-respuesta-pareja').value = ""; cambiarPantalla('pantalla-resolver-abierta');
