@@ -637,7 +637,7 @@
            btn.disabled = false; btn.innerText = "Entrar 🚀";
         }
       }).withFailureHandler(function(err){ 
-         mostrarNotificacion("Error de conexión (CORS). Intenta de nuevo.", true); 
+         mostrarNotificacion("Detalle: " + err, true); 
          btn.disabled = false; btn.innerText = "Entrar 🚀"; 
       }).loginOUsuarioNuevo(datos);
     }
