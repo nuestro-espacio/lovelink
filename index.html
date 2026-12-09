@@ -10,11 +10,13 @@
     <meta name="apple-mobile-web-app-title" content="LoveLink">
     <meta name="theme-color" content="#fce4ec">
     <link rel="manifest" href="./manifest.json">
-    <link rel="apple-touch-icon" href="./icon.png">
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png">
     <link rel="icon" type="image/png" href="./icon.png">
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
     <style>
-      @import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap');
       body { font-family: 'Comfortaa', cursive; background-color: #fce4ec; color: #5d4037; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
       .tarjeta { background: white; border-radius: 25px; padding: 30px; box-shadow: 0 10px 20px rgba(236, 64, 122, 0.15); text-align: center; max-width: 400px; width: 100%; margin-top: 10px; }
       h1, h2, h3 { color: #ec407a; margin-bottom: 5px; }
@@ -260,7 +262,7 @@
     <div id="pantalla-crear-cupon" class="tarjeta pantalla">
       <h2>➕ Nuevo Cupón</h2>
       <div class="form-group"><label>¿Qué ofreces?</label><input type="text" id="titulo-cupon" placeholder="Ej. Un masaje de 15 min"></div>
-      <div class="form-group"><label>Costo en Monedas</label><input type="number" id="costo-cupon" value="10" step="5" min="5"></div>
+      <div class="form-group"><label>Costo en Monedas</label><input type="number" id="costo-cupon" value="10" step="5" min="5" max="1000"></div>
       <button class="btn-guardar" id="btnGuardarCupon" onclick="enviarCupon()">Publicar Cupón</button>
       <button class="btn-volver" onclick="cambiarPantalla('pantalla-cupones-menu')">Cancelar</button>
     </div>
@@ -439,7 +441,7 @@
     <div id="pantalla-apuestas" class="tarjeta pantalla">
       <h2>🎲 Nueva Apuesta</h2>
       <div class="form-group"><label>Tu predicción secreta</label><input type="text" id="prediccion"></div>
-      <div class="form-group"><label>Monedas en juego</label><input type="number" id="monedas" value="10" step="10" min="10"></div>
+      <div class="form-group"><label>Monedas en juego</label><input type="number" id="monedas" value="10" step="10" min="10" max="200"></div>
       <button class="btn-guardar" id="btnGuardar" onclick="enviarApuesta()">Guardar Apuesta</button>
       <button class="btn-volver" onclick="cambiarPantalla('pantalla-menu')">Cancelar y volver</button>
     </div>
@@ -477,7 +479,7 @@
     // =========================================================
     // VERSIÓN DE LA APP
     // ==========================================
-    const APP_VERSION = "v2.8"; 
+    const APP_VERSION = "v2.9"; 
     
     // Conectar el Service Worker para volverla PWA real
     if ('serviceWorker' in navigator) {
@@ -490,6 +492,7 @@
 
     document.addEventListener("DOMContentLoaded", function() {
         // Mostrar versión en el menú
+        document.querySelectorAll('.btn-guardar, #btnCalcularBalance').forEach(function(b) { b.dataset.orig = b.textContent; });
         let versionTag = document.createElement("p");
         versionTag.style.cssText = "font-size: 10px; color: #bcaaa4; margin-top: -15px; margin-bottom: 20px;";
         versionTag.innerText = "Versión: " + APP_VERSION;
@@ -499,7 +502,8 @@
 
     const API_URL = "https://script.google.com/macros/s/AKfycbzvGgmfq_HzIKVicbQiOBIlrdGbf2f0rWKIhPJABR-9I7wuWu3Suhi12jBXcsk4mQv1AQ/exec";
 
-    const google = {      script: {
+    const google = {
+      script: {
         run: {
           withSuccessHandler: function(onSuccess) {
             const generador = (exito, falla) => {
@@ -513,7 +517,7 @@
                 'guardarLugar', 'obtenerLugaresBd', 'actualizarLugar', 'agregarComentarioLugarBd',
                 'guardarEnBanco', 'obtenerPreguntasActivasBd', 'guardarRespuestaDiaria', 'guardarEvaluacionPareja',
                 'guardarCancion', 'obtenerPlaylistBd', 'guardarApuesta', 'obtenerAmbasApuestasPendientes',
-                'resolverAmbasApuestas', 'subirImagenDrive', 'actualizarPareja', 'guardarAvatar'
+                'resolverAmbasApuestas', 'subirImagenDrive', 'actualizarPareja', 'guardarAvatar', 'marcarVisto'
               ];
               endpoints.forEach(accion => {
                 runner[accion] = function(...args) {
@@ -528,19 +532,7 @@
                     else if (accion === 'obtenerAmbasApuestasPendientes') datos = {miNombre: args[0], suNombre: args[1]};
                     else if (accion === 'resolverAmbasApuestas') datos = {idYo: args[0], resYo: args[1], idEl: args[2], resEl: args[3]};
                   }
-                  fetch(API_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ accion: accion, datos: datos })
-                  })
-                  .then(res => res.json())
-                  .then(data => {
-                    if (data.estatus === 'EXITO') { if (exito) exito(data.resultado); } 
-                    else { if (falla) falla("ERROR: " + data.mensaje); else console.error("Error API:", data.mensaje); }
-                  })
-                  .catch(err => {
-                    if (falla) falla("ERROR: Falla de red"); else console.error("Fetch Error:", err);
-                  });
+                  llamarAPI(accion, datos, exito, falla);
                 };
               });
               return runner;
@@ -553,9 +545,49 @@
 
     const Memoria = {
       get: function(key) { try { return localStorage.getItem(key); } catch(e) { return null; } },
-      set: function(key, value) { try { localStorage.setItem(key, value); } catch(e) { console.warn("Memoria bloqueada"); } }
+      set: function(key, value) { try { localStorage.setItem(key, value); } catch(e) { console.warn("Memoria bloqueada"); } },
+      remove: function(key) { try { localStorage.removeItem(key); } catch(e) {} }
     };
-    
+
+    // ---------- v2.9: utilidades de seguridad y red ----------
+    function esc(v) { return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, function(ch) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
+    function safeUrl(u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u : ''; }
+    function tipoDataUrl(cab) { var m = /:([^;]+);/.exec(cab || ''); return m ? m[1] : 'image/jpeg'; }
+    const ACCIONES_ERROR_GLOBAL = ['guardarPeli','actualizarPeli','guardarCupon','actualizarEstatusCupon','accionWishlist','resolverAmbasApuestas','guardarRespuestaDiaria','guardarEvaluacionPareja','agregarComentarioLugarBd'];
+    function restaurarBotones() {
+      document.querySelectorAll('.btn-guardar, #btnCalcularBalance').forEach(function(b) { if (b.dataset.orig) { b.disabled = false; b.textContent = b.dataset.orig; } });
+    }
+    function sesionExpirada() {
+      Memoria.remove('token_lovelink'); mostrarNotificacion("Tu sesión expiró, vuelve a entrar 🔒", true);
+      setTimeout(function() { location.reload(); }, 1500);
+    }
+    function errorAPI(falla, msg) {
+      if (falla) { falla(msg); return; }
+      console.error(msg); mostrarNotificacion("No se pudo completar. Revisa tu conexión e intenta de nuevo", true); restaurarBotones();
+    }
+    function llamarAPI(accion, datos, exito, falla) {
+      const ctrl = new AbortController(); const to = setTimeout(function() { ctrl.abort(); }, 30000);
+      fetch(API_URL, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ctrl.signal,
+        body: JSON.stringify({ accion: accion, datos: datos, token: Memoria.get('token_lovelink') })
+      })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        clearTimeout(to);
+        if (data.estatus === 'EXITO') {
+          var r = data.resultado;
+          if (typeof r === 'string' && r.indexOf('ERROR') === 0 && ACCIONES_ERROR_GLOBAL.indexOf(accion) >= 0) {
+            mostrarNotificacion(r.replace(/^ERROR:?\s*/, ''), true); restaurarBotones(); return;
+          }
+          try { if (exito) exito(r); } catch (e) { console.error('Error en handler de ' + accion, e); }
+          return;
+        }
+        if (String(data.mensaje).indexOf('SESION_INVALIDA') >= 0) { sesionExpirada(); return; }
+        errorAPI(falla, "ERROR: " + data.mensaje);
+      })
+      .catch(function(err) { clearTimeout(to); errorAPI(falla, "ERROR: Sin conexión con el servidor"); });
+    }
+
     let accionModalPendiente = null;
     function mostrarModal(titulo, mensaje, textoBoton, colorBoton, accion) {
       document.getElementById('modal-titulo').innerText = titulo; document.getElementById('modal-mensaje').innerText = mensaje;
@@ -612,7 +644,7 @@
       var pin = document.getElementById('login-pin').value.trim();
       var pareja = document.getElementById('login-pareja').value.trim();
       if(usr.length < 3) { mostrarNotificacion("Escribe tu apodo", true); return; }
-      if(pin.length !== 4) { mostrarNotificacion("El PIN debe ser de 4 números", true); return; }
+      if(!/^\d{4}$/.test(pin)) { mostrarNotificacion("El PIN debe ser de 4 números", true); return; }
       
       var btn = document.getElementById('btnLogin'); btn.disabled = true; btn.innerText = "Cifrando...";
       const msgBuffer = new TextEncoder().encode(pin);
@@ -630,10 +662,14 @@
            mostrarNotificacion("¡Acceso concedido! 🔓");
            
            Memoria.set('usuario_lovelink', usr);
+           if (res && res.token) Memoria.set('token_lovelink', res.token);
+           if (res && res.parejaOk === false && (res.pareja || pareja)) {
+             setTimeout(function() { mostrarNotificacion("Tu pareja aún no te agrega a ti como su pareja 💞 (cuando lo haga se activa todo)", true); }, 3200);
+           }
            var parejaFinal = (res && res.pareja) ? res.pareja : pareja;
            if(parejaFinal) Memoria.set('pareja_lovelink', parejaFinal);
            
-           var avatarFinal = (res && res.avatar) ? res.avatar : (Memoria.get('avatar_estilo') || ('https://api.dicebear.com/7.x/lorelei/svg?seed=' + usr + '&backgroundColor=f8bbd0'));
+           var avatarFinal = (res && res.avatar) ? res.avatar : ('https://api.dicebear.com/7.x/lorelei/svg?seed=' + encodeURIComponent(usr) + '&backgroundColor=f8bbd0');
            Memoria.set('avatar_estilo', avatarFinal);
            
            var racha = (res && res.racha !== undefined) ? res.racha : "0";
@@ -665,6 +701,9 @@
             </div>
             <div style="background:#f3e5f5; padding:15px; border-radius:15px; border:2px dashed #ce93d8; margin-bottom:15px;">
               <h3 style="color:#4a148c; margin-top:0;">🎲 ${datos.apuestasGanadas} Apuestas ganadas</h3><p style="margin:0;">por ti, robándole a tu pareja <b>${datos.monedasApuestas} monedas</b> limpias.</p>
+            </div>
+            <div style="background:#e8f5e9; padding:15px; border-radius:15px; border:2px dashed #81c784; margin-bottom:15px;">
+              <h3 style="color:#2e7d32; margin-top:0;">❓ ${datos.preguntas || 0} Preguntas</h3><p style="margin:0;">respondidas juntos en el confesionario.</p>
             </div>`;
           document.getElementById('rewind-contenido').innerHTML = html; document.getElementById('rewind-contenido').style.display = 'block';
        }).obtenerRewind(Memoria.get('usuario_lovelink'), Memoria.get('pareja_lovelink'));
@@ -673,7 +712,7 @@
     function revisarCampanita() {
       if (!Memoria.get('usuario_lovelink')) return;
       google.script.run.withSuccessHandler(function(notis) {
-        var tieneAlertas = notis.length > 0 && !notis[0].includes("Nada nuevo") && !notis[0].includes("Aún no hay");
+        var tieneAlertas = Array.isArray(notis) && notis.length > 0 && !notis[0].includes("Nada nuevo") && !notis[0].includes("Aún no hay");
         var indicador = document.getElementById('indicador-noti'); var btnCampa = document.getElementById('btn-campanita');
         if(tieneAlertas) { indicador.style.display = 'block'; btnCampa.style.animation = 'saltar 1s infinite'; btnCampa.style.backgroundColor = '#ffb74d'; } 
         else { indicador.style.display = 'none'; btnCampa.style.animation = 'none'; btnCampa.style.backgroundColor = '#e0e0e0'; }
@@ -701,10 +740,10 @@
       if (input.files && input.files[0]) {
         var reader = new FileReader();
         reader.onload = function(e) {
-          var img = new Image();
+          var img = new Image(); img.onerror = function() { mostrarNotificacion("No pude leer esa imagen 📷 Prueba con otra foto", true); input.value = ""; };
           img.onload = function() {
-            var canvas = document.createElement('canvas'); var scale = 400 / img.width;
-            canvas.width = 400; canvas.height = img.height * scale;
+            var canvas = document.createElement('canvas'); var scale = Math.min(1, 400 / img.width);
+            canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
             var ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
             document.getElementById(imgId).src = canvas.toDataURL('image/jpeg', 0.8); document.getElementById(imgId).style.display = 'block';
             if(document.getElementById('hidden-avatar-url')) document.getElementById('hidden-avatar-url').value = "pendiente";
@@ -713,11 +752,10 @@
       }
     }
     function guardarPerfil() {
-      const usuario = document.getElementById('input-usuario').value.trim(); 
+      const usuario = (Memoria.get('usuario_lovelink') || document.getElementById('input-usuario').value).trim(); 
       const pareja = document.getElementById('input-pareja').value.trim();
       if(usuario.length < 3) { mostrarNotificacion("Tu apodo debe tener al menos 3 letras", true); return; }
       
-      // Validación de cambio de pareja
       const parejaGuardada = Memoria.get('pareja_lovelink') || "";
       if(pareja !== "" && parejaGuardada !== "" && pareja !== parejaGuardada) {
          mostrarModal(
@@ -737,12 +775,12 @@
       var inputFoto = document.getElementById('input-foto-perfil'); var hiddenUrl = document.getElementById('hidden-avatar-url').value;
       
       if(pareja !== (Memoria.get('pareja_lovelink') || "")) {
-         google.script.run.withSuccessHandler(function(){}).actualizarPareja({usuario: usuario, nuevaPareja: pareja});
+         google.script.run.withSuccessHandler(function(r) { if (typeof r === 'string' && r.startsWith('ERROR')) mostrarNotificacion(r.replace(/^ERROR:?\s*/, ''), true); }).actualizarPareja({nuevaPareja: pareja});
       }
 
       if (inputFoto.files.length > 0 && hiddenUrl === "pendiente") {
         btn.innerText = "Subiendo foto..."; var dataInfo = document.getElementById('avatar-preview').src.split(',');
-        var obj = { nombre: "Avatar_" + usuario + "_" + new Date().getTime(), tipo: dataInfo[0].match(/:([^;]+);/)[1], base64: dataInfo[1] };
+        var obj = { nombre: "Avatar_" + usuario + "_" + new Date().getTime(), tipo: tipoDataUrl(dataInfo[0]), base64: dataInfo[1] || "" };
         google.script.run.withSuccessHandler(function(url) {
           if (typeof url === 'string' && url.startsWith("ERROR:")) {
             mostrarNotificacion("Detalle: " + url.replace("ERROR:", ""), true);
@@ -750,10 +788,11 @@
           } else {
             document.getElementById('hidden-avatar-url').value = url;
             btn.innerText = "Guardando en perfil...";
-            google.script.run.withSuccessHandler(function() {
+            google.script.run.withSuccessHandler(function(r) {
+              if (typeof r === 'string' && r.startsWith('ERROR')) { mostrarNotificacion(r.replace(/^ERROR:?\s*/, ''), true); document.getElementById('hidden-avatar-url').value = 'pendiente'; btn.innerText = 'Guardar Perfil 💾'; btn.disabled = false; return; }
               finalizarGuardadoPerfil(usuario, pareja, url);
             }).withFailureHandler(function(err) {
-              mostrarNotificacion("Error al guardar avatar: " + err, true);
+              document.getElementById('hidden-avatar-url').value = "pendiente"; mostrarNotificacion("Error al guardar avatar: " + err, true);
               btn.innerText = "Guardar Perfil 💾"; btn.disabled = false;
             }).guardarAvatar({usuario: usuario, avatarUrl: url});
           }
@@ -769,11 +808,11 @@
       var btn = document.getElementById('btnGuardarPerfil'); btn.innerText = "Guardar Perfil 💾"; btn.disabled = false;
     }
     function cargarDatosPerfil() {
-      const usuario = Memoria.get('usuario_lovelink') || "Nax"; const pareja = Memoria.get('pareja_lovelink') || "";
+      const usuario = Memoria.get('usuario_lovelink') || ""; const pareja = Memoria.get('pareja_lovelink') || "";
       const avatarUrl = Memoria.get('avatar_estilo') || "https://api.dicebear.com/7.x/lorelei/svg?seed=Nax&backgroundColor=f8bbd0";
       document.getElementById('perfil-nombre').innerText = usuario; document.getElementById('avatar-img').src = avatarUrl;
       if(document.getElementById('avatar-preview')) document.getElementById('avatar-preview').src = avatarUrl;
-      if(document.getElementById('input-usuario')) { document.getElementById('input-usuario').value = usuario; document.getElementById('input-pareja').value = pareja; }
+      if(document.getElementById('input-usuario')) { document.getElementById('input-usuario').readOnly = !!Memoria.get('usuario_lovelink'); document.getElementById('input-usuario').value = usuario; document.getElementById('input-pareja').value = pareja; }
     }
 
     function enviarWishlist() {
@@ -784,7 +823,7 @@
       var inputFoto = document.getElementById('input-foto-wish');
       if (inputFoto.files.length > 0) {
         btn.innerText = "Subiendo foto..."; var dataInfo = document.getElementById('wish-preview').src.split(',');
-        var objFoto = { nombre: "Wish_" + new Date().getTime(), tipo: dataInfo[0].match(/:([^;]+);/)[1], base64: dataInfo[1] };
+        var objFoto = { nombre: "Wish_" + new Date().getTime(), tipo: tipoDataUrl(dataInfo[0]), base64: dataInfo[1] || "" };
         google.script.run.withSuccessHandler(function(url) {
           if (url.startsWith("ERROR:")) { mostrarNotificacion("Error al subir foto", true); btn.disabled = false; btn.innerText = "Guardar a la lista"; } 
           else { datos.foto = url; enviarDatosWishlist(datos, btn); }
@@ -812,6 +851,7 @@
       const pareja = parejaRaw.toLowerCase().trim();
       google.script.run.withSuccessHandler(function(lista) {
         var contenedor = document.getElementById('contenedorWishlist'); contenedor.innerHTML = "";
+        if (tipo === 'pareja') google.script.run.withSuccessHandler(function() {}).marcarVisto({tipo: 'wishlist'});
         let filtrada = [];
         if (tipo === 'mi') { document.getElementById('titulo-wishlist-view').innerText = "👀 Mi Wishlist"; filtrada = lista.filter(i => String(i.agregado_por).toLowerCase().trim() === me && i.estatus === "Deseado"); } 
         else if (tipo === 'pareja') { document.getElementById('titulo-wishlist-view').innerText = "👀 Wishlist de " + parejaRaw; filtrada = lista.filter(i => String(i.agregado_por).toLowerCase().trim() === pareja && i.visibilidad === "Público" && i.estatus === "Deseado"); } 
@@ -819,14 +859,14 @@
         if (filtrada.length === 0) { contenedor.innerHTML = "<p>No hay nada por aquí aún.</p>"; return; }
         filtrada.forEach(item => {
           let div = document.createElement("div"); div.className = "mini-tarjeta";
-          let html = `<div style="display:flex; justify-content:space-between; align-items:flex-start;"><div style="flex-grow:1;"><h4 class="mini-titulo">${item.descripcion}</h4>`;
-          if(item.precio) html += `<span class="mini-tag" style="background:#e0e0e0;">${item.precio}</span>`;
-          if(item.link) html += `<a href="${item.link}" target="_blank" class="mini-tag" style="background:#4fc3f7; color:white; text-decoration:none;">Ver Link</a>`;
+          let html = `<div style="display:flex; justify-content:space-between; align-items:flex-start;"><div style="flex-grow:1;"><h4 class="mini-titulo">${esc(item.descripcion)}</h4>`;
+          if(item.precio) html += `<span class="mini-tag" style="background:#e0e0e0;">${esc(item.precio)}</span>`;
+          if(safeUrl(item.link)) html += `<a href="${esc(safeUrl(item.link))}" target="_blank" rel="noopener noreferrer" class="mini-tag" style="background:#4fc3f7; color:white; text-decoration:none;">Ver Link</a>`;
           html += `</div>`;
-          if(item.foto && item.foto.trim() !== "") { html += `<img src="${item.foto}" style="width:70px; height:70px; object-fit:cover; border-radius:10px; margin-left:10px; cursor:pointer;" onclick="abrirVisorImagen(this.src)">`; }
+          if(safeUrl(item.foto)) { html += `<img src="${esc(safeUrl(item.foto))}" style="width:70px; height:70px; object-fit:cover; border-radius:10px; margin-left:10px; cursor:pointer;" onclick="abrirVisorImagen(this.src)">`; }
           html += `</div>`;
-          if (tipo === 'mi') { html += `<br><button class="filtro-btn" style="background:#ef5350; color:white; margin-top:10px;" onclick="accionWishlist('${item.id}', 'eliminar')">Eliminar 🗑️</button>`; } 
-          else if (tipo === 'pareja') { html += `<br><button class="filtro-btn" style="background:#81c784; color:white; margin-top:10px;" onclick="accionWishlist('${item.id}', 'comprar')">¡Lo compré! 🎁</button>`; }
+          if (tipo === 'mi') { html += `<br><button class="filtro-btn" style="background:#ef5350; color:white; margin-top:10px;" onclick="accionWishlist('${esc(item.id)}', 'eliminar')">Eliminar 🗑️</button>`; } 
+          else if (tipo === 'pareja') { html += `<br><button class="filtro-btn" style="background:#81c784; color:white; margin-top:10px;" onclick="accionWishlist('${esc(item.id)}', 'comprar')">¡Lo compré! 🎁</button>`; }
           div.innerHTML = html; contenedor.appendChild(div);
         });
       }).obtenerWishlistBd();
@@ -865,11 +905,11 @@
       if (filtrada.length === 0) { contenedor.innerHTML = "<p>No hay títulos con estos filtros 🍿</p>"; return; }
       filtrada.forEach(item => {
         let div = document.createElement("div"); div.className = "mini-tarjeta";
-        let html = `<h4 class="mini-titulo">${item.titulo}</h4><span class="mini-tag">${item.categoria}</span><span class="mini-tag" style="background:#e1bee7; color:#4a148c;">${item.genero}</span>`;
-        if (item.plataforma) html += `<span class="mini-tag" style="background:#ffcc80; color:#5d4037;">📺 ${item.plataforma}</span>`;
-        if(item.link) html += `<a href="${item.link}" target="_blank" class="mini-tag" style="background:#4fc3f7; color:white; text-decoration:none;">Trailer / Ver</a>`;
-        if (tipoVistaPelis === 'por_ver') { html += `<br><button class="filtro-btn" style="background:#ffb74d; color:white; margin-top:10px;" onclick="abrirEvaluacionPeli('${item.id}', '${item.titulo.replace(/'/g, "\\'")}')">¡Ya la vimos! ⭐</button>`; } 
-        else if (tipoVistaPelis === 'vistas') { html += `<p style="margin-top:10px; margin-bottom:5px; font-size:16px;">${item.calificacion}</p>`; if(item.resena) html += `<p style="font-size:12px; font-style:italic; color:#8d6e63;">"${item.resena}"</p>`; }
+        let html = `<h4 class="mini-titulo">${esc(item.titulo)}</h4><span class="mini-tag">${esc(item.categoria)}</span><span class="mini-tag" style="background:#e1bee7; color:#4a148c;">${esc(item.genero)}</span>`;
+        if (item.plataforma) html += `<span class="mini-tag" style="background:#ffcc80; color:#5d4037;">📺 ${esc(item.plataforma)}</span>`;
+        if(safeUrl(item.link)) html += `<a href="${esc(safeUrl(item.link))}" target="_blank" rel="noopener noreferrer" class="mini-tag" style="background:#4fc3f7; color:white; text-decoration:none;">Trailer / Ver</a>`;
+        if (tipoVistaPelis === 'por_ver') { html += `<br><button class="filtro-btn" style="background:#ffb74d; color:white; margin-top:10px;" onclick="abrirEvaluacionPeli('${esc(item.id)}')">¡Ya la vimos! ⭐</button>`; } 
+        else if (tipoVistaPelis === 'vistas') { html += `<p style="margin-top:10px; margin-bottom:5px; font-size:16px;">${esc(item.calificacion)}</p>`; if(item.resena) html += `<p style="font-size:12px; font-style:italic; color:#8d6e63;">"${esc(item.resena)}"</p>`; }
         div.innerHTML = html; contenedor.appendChild(div);
       });
     }
@@ -880,9 +920,9 @@
       if (filtrada.length === 0) { mostrarNotificacion("No hay opciones para elegir al azar", true); return; }
       let elegida = filtrada[Math.floor(Math.random() * filtrada.length)];
       let msg = "Preparen las palomitas, hoy toca:\n\n🎥 " + elegida.titulo; if (elegida.plataforma) msg += "\n📺 En: " + elegida.plataforma;
-      mostrarModal("🎲 ¡El dado ha hablado!", msg, "¡A verla!", "#ba68c8", function() { if(elegida.link) window.open(elegida.link, '_blank'); });
+      mostrarModal("🎲 ¡El dado ha hablado!", msg, "¡A verla!", "#ba68c8", function() { if(safeUrl(elegida.link)) window.open(safeUrl(elegida.link), '_blank', 'noopener'); });
     }
-    function abrirEvaluacionPeli(id, titulo) { document.getElementById('eval-peli-id').value = id; document.getElementById('eval-peli-titulo').innerText = titulo; document.getElementById('eval-peli-estrellas').value = "⭐⭐⭐⭐⭐"; document.getElementById('eval-peli-resena').value = ""; cambiarPantalla('pantalla-evaluar-peli'); }
+    function abrirEvaluacionPeli(id) { var pel = bdPelis.find(function(x) { return x.id === id; }); var titulo = pel ? pel.titulo : ""; document.getElementById('eval-peli-id').value = id; document.getElementById('eval-peli-titulo').innerText = titulo; document.getElementById('eval-peli-estrellas').value = "⭐⭐⭐⭐⭐"; document.getElementById('eval-peli-resena').value = ""; cambiarPantalla('pantalla-evaluar-peli'); }
     function guardarEvaluacionPeli() {
       var id = document.getElementById('eval-peli-id').value; var calif = document.getElementById('eval-peli-estrellas').value; var resena = document.getElementById('eval-peli-resena').value;
       mostrarNotificacion("Guardando reseña...", false);
@@ -904,14 +944,15 @@
         document.getElementById('txt-mis-monedas').innerText = monedas;
         google.script.run.withSuccessHandler(function(cupones) {
           const cont = document.getElementById('contenedorCupones'); cont.innerHTML = "";
-          cupones = cupones.filter(c => esDeMiPareja(c.creado_por));
-          let disponibles = cupones.filter(c => c.estatus === "Disponible"); let misDeudas = cupones.filter(c => c.estatus === "Cobrado" && String(c.creado_por).toLowerCase().trim() === me); let misPremios = cupones.filter(c => c.estatus === "Cobrado" && String(c.para_quien).toLowerCase().trim() === me);          if (misPremios.length > 0) {
+          cupones = cupones.filter(c => esDeMiPareja(c.creado_por)); bdCupones = cupones;
+          let disponibles = cupones.filter(c => c.estatus === "Disponible"); let misDeudas = cupones.filter(c => c.estatus === "Cobrado" && String(c.creado_por).toLowerCase().trim() === me); let misPremios = cupones.filter(c => c.estatus === "Cobrado" && String(c.para_quien).toLowerCase().trim() === me);
+          if (misPremios.length > 0) {
             let tituloPremios = document.createElement("h3"); tituloPremios.innerText = "¡Te deben estos premios! 🎁"; cont.appendChild(tituloPremios);
-            misPremios.forEach(c => { let card = document.createElement("div"); card.className = "mini-tarjeta"; card.style.border = "2px solid #4fc3f7"; card.innerHTML = `<h4 class='mini-titulo'>${c.descripcion}</h4><span class='mini-tag' style='background:#4fc3f7; color:white;'>Lo debe: ${c.creado_por}</span><br><button class="filtro-btn" style="background:#81c784; color:white; margin-top:10px;" onclick="cambiarEstatusCupon('${c.id}', 'Cumplido')">¡Ya lo recibí! ✅</button>`; cont.appendChild(card); }); cont.appendChild(document.createElement("hr"));
+            misPremios.forEach(c => { let card = document.createElement("div"); card.className = "mini-tarjeta"; card.style.border = "2px solid #4fc3f7"; card.innerHTML = `<h4 class='mini-titulo'>${esc(c.descripcion)}</h4><span class='mini-tag' style='background:#4fc3f7; color:white;'>Lo debe: ${esc(c.creado_por)}</span><br><button class="filtro-btn" style="background:#81c784; color:white; margin-top:10px;" onclick="cambiarEstatusCupon('${esc(c.id)}', 'Cumplido')">¡Ya lo recibí! ✅</button>`; cont.appendChild(card); }); cont.appendChild(document.createElement("hr"));
           }
           if (misDeudas.length > 0) {
             let tituloDeuda = document.createElement("h3"); tituloDeuda.innerText = "¡Cuidado! Debes estos cupones 😱"; cont.appendChild(tituloDeuda);
-            misDeudas.forEach(c => { let card = document.createElement("div"); card.className = "mini-tarjeta"; card.style.border = "2px solid #ef5350"; card.innerHTML = `<h4 class='mini-titulo'>${c.descripcion}</h4><span class='mini-tag' style='background:#ef5350; color:white;'>Pendiente de dar a ${c.para_quien}</span>`; cont.appendChild(card); }); cont.appendChild(document.createElement("hr"));
+            misDeudas.forEach(c => { let card = document.createElement("div"); card.className = "mini-tarjeta"; card.style.border = "2px solid #ef5350"; card.innerHTML = `<h4 class='mini-titulo'>${esc(c.descripcion)}</h4><span class='mini-tag' style='background:#ef5350; color:white;'>Pendiente de dar a ${esc(c.para_quien)}</span>`; cont.appendChild(card); }); cont.appendChild(document.createElement("hr"));
           }
           disponibles.sort((a, b) => a.costo - b.costo); let ajenosDisponibles = disponibles.filter(c => String(c.creado_por).toLowerCase().trim() !== me);
           if (ajenosDisponibles.length > 0 && ajenosDisponibles[0].costo > monedas) {
@@ -920,14 +961,14 @@
           if (disponibles.length === 0) { cont.innerHTML += "<p>No hay cupones en la tienda.</p>"; return; }
           disponibles.forEach(function(cupon) {
             let card = document.createElement("div"); card.className = "mini-tarjeta"; let esMio = String(cupon.creado_por).toLowerCase().trim() === me; let colorTag = esMio ? "#e0e0e0" : "#81c784"; let textColor = esMio ? "#5d4037" : "white"; let creadorTag = esMio ? "Creado por ti" : "Ofrecido por " + cupon.creado_por;
-            let html = `<h4 class='mini-titulo'>${cupon.descripcion}</h4><span class='mini-tag' style='background:#ffd54f;'>Cuesta: ${cupon.costo} 🪙</span><span class='mini-tag' style='background:${colorTag}; color:${textColor};'>${creadorTag}</span>`;
-            if (!esMio) { if (monedas >= cupon.costo) { html += `<br><button class="filtro-btn" style="background:#ba68c8; color:white; margin-top:10px;" onclick="comprarCupon('${cupon.id}', ${cupon.costo}, '${cupon.descripcion.replace(/'/g, "\\'")}')">Comprar cupón 🛍️</button>`; } else { html += `<br><button class="filtro-btn" style="background:#bcaaa4; color:white; margin-top:10px;" disabled>Te faltan monedas</button>`; } }
+            let html = `<h4 class='mini-titulo'>${esc(cupon.descripcion)}</h4><span class='mini-tag' style='background:#ffd54f;'>Cuesta: ${esc(cupon.costo)} 🪙</span><span class='mini-tag' style='background:${colorTag}; color:${textColor};'>${esc(creadorTag)}</span>`;
+            if (!esMio) { if (monedas >= cupon.costo) { html += `<br><button class="filtro-btn" style="background:#ba68c8; color:white; margin-top:10px;" onclick="comprarCupon('${esc(cupon.id)}')">Comprar cupón 🛍️</button>`; } else { html += `<br><button class="filtro-btn" style="background:#bcaaa4; color:white; margin-top:10px;" disabled>Te faltan monedas</button>`; } }
             card.innerHTML = html; cont.appendChild(card);
           });
         }).obtenerCuponesBd();
       }).obtenerMonedas(me);
     }
-    function comprarCupon(id, costo, desc) {
+    function comprarCupon(id) { var cu = bdCupones.find(function(x) { return x.id === id; }); if (!cu) return; var costo = cu.costo, desc = cu.descripcion;
        mostrarModal("🛍️ Comprar Cupón", "¿Seguro que quieres gastar " + costo + " monedas en: " + desc + "?", "Sí, comprar", "#ba68c8", function() {
            mostrarNotificacion("Pagando cupón...", false);
            google.script.run.withSuccessHandler(function(res) { if(res.startsWith("ERROR")) mostrarNotificacion(res, true); else { mostrarNotificacion("¡Cupón comprado! 🎁"); abrirTiendaCupones(); } }).redimirCupon(id, Memoria.get('usuario_lovelink'), costo);
@@ -956,7 +997,7 @@
         btn.innerText = "Guardar Lugar"; btn.disabled = false;
       }).guardarLugar(datos);
     }
-    let bdLugares = []; let categoriaSeleccionada = 'Todas';
+    let bdCupones = []; let bdLugares = []; let categoriaSeleccionada = 'Todas';
     function actualizarZonasGaleria() {
       const tipo = document.getElementById("filtroTipoZonaGaleria").value; const selectZona = document.getElementById("filtroZonaGaleria"); selectZona.innerHTML = ""; 
       (tipo === "CDMX" ? zonasCDMX : zonasEstados).forEach(function(zona) { let option = document.createElement("option"); option.value = zona; option.text = zona; selectZona.appendChild(option); });
@@ -976,9 +1017,9 @@
         filtrados.forEach(function(lugar) {
           let card = document.createElement("div"); card.className = "mini-tarjeta"; let estatusLimpio = (lugar.estatus || "").trim();
           card.onclick = function(e) { if(e.target.tagName !== 'BUTTON') abrirDetalleLugar(lugar.id); };
-          let html = `<div style="display:flex; justify-content:space-between; align-items:flex-start;"><div><h4 class='mini-titulo'>${lugar.nombre}</h4><span class='mini-tag'>${lugar.categoria}</span><span class='mini-tag' style='background:${estatusLimpio === "Visitado" ? "#81c784" : "#bcaaa4"}; color:white;'>${estatusLimpio}</span>`;
-          if (estatusLimpio === "Visitado") { html += `<p style="margin-top:10px; margin-bottom:0; font-size:14px;">${lugar.calificacion || ""}</p></div>`; if(lugar.foto && lugar.foto.trim() !== "" && lugar.foto !== "undefined") { html += `<img src="${lugar.foto}" style="width:70px; height:70px; object-fit:cover; border-radius:10px; margin-left:10px;">`; } html += `</div>`; } 
-          else { html += `</div></div><br><button class="filtro-btn" style="background:#ffb74d; color:white; margin-top:10px;" onclick="event.stopPropagation(); abrirEvaluacionLugar('${lugar.id}', '${lugar.nombre.replace(/'/g, "\\'")}')">¡Ya fuimos! ⭐</button>`; }
+          let html = `<div style="display:flex; justify-content:space-between; align-items:flex-start;"><div><h4 class='mini-titulo'>${esc(lugar.nombre)}</h4><span class='mini-tag'>${esc(lugar.categoria)}</span><span class='mini-tag' style='background:${estatusLimpio === "Visitado" ? "#81c784" : "#bcaaa4"}; color:white;'>${estatusLimpio}</span>`;
+          if (estatusLimpio === "Visitado") { html += `<p style="margin-top:10px; margin-bottom:0; font-size:14px;">${esc(lugar.calificacion)}</p></div>`; if(safeUrl(lugar.foto)) { html += `<img src="${esc(safeUrl(lugar.foto))}" style="width:70px; height:70px; object-fit:cover; border-radius:10px; margin-left:10px;">`; } html += `</div>`; } 
+          else { html += `</div></div><br><button class="filtro-btn" style="background:#ffb74d; color:white; margin-top:10px;" onclick="event.stopPropagation(); abrirEvaluacionLugar('${esc(lugar.id)}')">¡Ya fuimos! ⭐</button>`; }
           card.innerHTML = html; contenedor.appendChild(card);
         });
       }
@@ -988,9 +1029,9 @@
       let estatusLimpio = (lugar.estatus || "").trim();
       document.getElementById('hidden-detalle-lugar-id').value = lugar.id; document.getElementById('det-lugar-nombre').innerText = lugar.nombre; document.getElementById('det-lugar-tags').innerText = lugar.tags ? "🏷️ " + lugar.tags : lugar.categoria; document.getElementById('det-lugar-estrellas').innerText = lugar.calificacion || "";
       let img = document.getElementById('det-lugar-img'); let hint = document.getElementById('hint-foto');
-      if(lugar.foto && lugar.foto.trim() !== "" && lugar.foto !== "undefined") { img.src = lugar.foto; img.style.display = 'block'; hint.style.display = 'block'; } else { img.style.display = 'none'; hint.style.display = 'none'; }
-      let historialLimpio = lugar.resena ? lugar.resena : "Aún no hay reseñas registradas.";
-      historialLimpio = historialLimpio.replace(/\[FOTO:(.*?)\]/g, '<br><img src="$1" style="width:80px; height:80px; object-fit:cover; border-radius:10px; cursor:pointer; margin-top:5px; border:2px solid #f8bbd0;" onclick="abrirVisorImagen(this.src)">');
+      if(safeUrl(lugar.foto)) { img.src = safeUrl(lugar.foto); img.style.display = 'block'; hint.style.display = 'block'; } else { img.style.display = 'none'; hint.style.display = 'none'; }
+      let historialLimpio = esc(lugar.resena ? lugar.resena : "Aún no hay reseñas registradas.");
+      historialLimpio = historialLimpio.replace(/\[FOTO:(.*?)\]/g, function(mm, u) { u = u.replace(/&amp;/g, '&'); if (!/^https:\/\/drive\.google\.com\/thumbnail\?id=[\w-]+/.test(u)) return ''; return '<br><img src="' + esc(u) + '" style="width:80px; height:80px; object-fit:cover; border-radius:10px; cursor:pointer; margin-top:5px; border:2px solid #f8bbd0;" onclick="abrirVisorImagen(this.src)">'; });
       document.getElementById('det-lugar-historial').innerHTML = historialLimpio;
       document.getElementById('zona-nuevo-comentario').style.display = estatusLimpio === 'Visitado' ? 'block' : 'none'; document.getElementById('input-nuevo-comentario-lugar').value = ""; cambiarPantalla('pantalla-detalle-lugar');
     }
@@ -1003,7 +1044,7 @@
       var inputFoto = document.getElementById('input-nueva-foto-lugar');
       if (inputFoto.files.length > 0) {
         btn.innerText = "Subiendo foto..."; var dataInfo = document.getElementById('nueva-foto-preview').src.split(',');
-        var objFoto = { nombre: "Nota_" + id + "_" + new Date().getTime(), tipo: dataInfo[0].match(/:([^;]+);/)[1], base64: dataInfo[1] };
+        var objFoto = { nombre: "Nota_" + id + "_" + new Date().getTime(), tipo: tipoDataUrl(dataInfo[0]), base64: dataInfo[1] || "" };
         google.script.run.withSuccessHandler(function(url) {
           if (typeof url === 'string' && url.startsWith("ERROR:")) { mostrarNotificacion("Error al subir foto", true); btn.disabled = false; btn.innerText = "Agregar nota 📝"; } 
           else { nuevoComentario += " [FOTO:" + url + "]"; enviarNotaFinal(id, nuevoComentario, btn); }
@@ -1016,14 +1057,14 @@
           mostrarNotificacion("¡Nota agregada al expediente!"); document.getElementById('input-nuevo-comentario-lugar').value = ""; document.getElementById('input-nueva-foto-lugar').value = ""; document.getElementById('nueva-foto-preview').style.display = "none"; btn.disabled = false; btn.innerText = "Agregar nota 📝"; abrirGaleria();
       }).withFailureHandler(function(err){ mostrarNotificacion("Error de conexión", true); btn.disabled = false; btn.innerText = "Agregar nota 📝"; }).agregarComentarioLugarBd(id, nuevoComentario);
     }
-    function abrirEvaluacionLugar(id, nombre) { document.getElementById('eval-lugar-id').value = id; document.getElementById('eval-lugar-nombre').innerText = nombre; document.getElementById('eval-lugar-estrellas').value = "⭐⭐⭐⭐⭐"; document.getElementById('eval-lugar-resena').value = ""; document.getElementById('eval-lugar-tags').value = ""; document.getElementById('input-foto-lugar').value = ""; document.getElementById('lugar-preview').style.display = "none"; document.getElementById('lugar-preview').src = ""; cambiarPantalla('pantalla-evaluar-lugar'); }
+    function abrirEvaluacionLugar(id) { var lg = bdLugares.find(function(x) { return x.id === id; }); var nombre = lg ? lg.nombre : ""; document.getElementById('eval-lugar-id').value = id; document.getElementById('eval-lugar-nombre').innerText = nombre; document.getElementById('eval-lugar-estrellas').value = "⭐⭐⭐⭐⭐"; document.getElementById('eval-lugar-resena').value = ""; document.getElementById('eval-lugar-tags').value = ""; document.getElementById('input-foto-lugar').value = ""; document.getElementById('lugar-preview').style.display = "none"; document.getElementById('lugar-preview').src = ""; cambiarPantalla('pantalla-evaluar-lugar'); }
     function guardarEvaluacionLugar() {
       var id = document.getElementById('eval-lugar-id').value; var btn = document.getElementById('btnGuardarEvalLugar'); btn.disabled = true; btn.innerText = "Guardando...";
       var datos = { id: id, calificacion: document.getElementById('eval-lugar-estrellas').value, resena: document.getElementById('eval-lugar-resena').value, tags: document.getElementById('eval-lugar-tags').value, foto: "" };
       var inputFoto = document.getElementById('input-foto-lugar');
       if (inputFoto.files.length > 0) {
         btn.innerText = "Subiendo foto..."; var dataInfo = document.getElementById('lugar-preview').src.split(',');
-        var objFoto = { nombre: "Lugar_" + id + "_" + new Date().getTime(), tipo: dataInfo[0].match(/:([^;]+);/)[1], base64: dataInfo[1] };
+        var objFoto = { nombre: "Lugar_" + id + "_" + new Date().getTime(), tipo: tipoDataUrl(dataInfo[0]), base64: dataInfo[1] || "" };
         google.script.run.withSuccessHandler(function(url) {
           if (typeof url === 'string' && url.startsWith("ERROR:")) { mostrarNotificacion("Error al subir foto: " + url.replace("ERROR:",""), true); btn.disabled = false; btn.innerText = "Guardar Recuerdo"; } 
           else { datos.foto = url; enviarDatosLugar(datos, btn); }
@@ -1104,7 +1145,7 @@
 
       paginaActual.forEach(p => {
         let card = document.createElement("div"); card.className = "mini-tarjeta";
-        card.innerHTML = `<h4 class="mini-titulo">${p.pregunta}</h4><span class="mini-tag" style="background:#e1bee7; color:#4a148c;">💬 Pregunta del Día</span><br><button class="filtro-btn" style="background:#81c784; color:white; margin-top:10px;" onclick="abrirRespuestaDiaria('${p.id}', '${p.pregunta.replace(/'/g, "\\'")}')">Responder ✍️</button>`;
+        card.innerHTML = `<h4 class="mini-titulo">${esc(p.pregunta)}</h4><span class="mini-tag" style="background:#e1bee7; color:#4a148c;">💬 Pregunta del Día</span><br><button class="filtro-btn" style="background:#81c784; color:white; margin-top:10px;" onclick="abrirRespuestaDiaria('${esc(p.id)}')">Responder ✍️</button>`;
         cont.appendChild(card);
       });
 
@@ -1123,7 +1164,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function abrirRespuestaDiaria(id, pregunta) {
+    function abrirRespuestaDiaria(id) { var pq = bdPreguntasPendientes.find(function(x) { return x.id === id; }); var pregunta = pq ? pq.pregunta : "";
       document.getElementById('hidden-abierta-id').value = id; document.getElementById('txt-pregunta-abierta').innerText = pregunta; document.getElementById('lbl-respuesta-pareja').innerText = `Lo que creo que responderá ${Memoria.get('pareja_lovelink') || "tu pareja"}:`;
       document.getElementById('input-respuesta-mia').value = ""; document.getElementById('input-respuesta-pareja').value = ""; cambiarPantalla('pantalla-resolver-abierta');
     }
@@ -1158,7 +1199,7 @@
           let itemLista = document.createElement("div");
           itemLista.style.cssText = "padding:10px; border-bottom:1px solid #f8bbd0; cursor:pointer; display:flex; justify-content:space-between; align-items:center;";
           itemLista.onclick = function() { abrirEvaluacion(p, fechaTexto); };
-          itemLista.innerHTML = `<div style="flex-grow: 1; overflow: hidden; margin-right: 10px;"><div style="font-size: 14px; color: #5d4037; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;">${p.pregunta}</div><div style="font-size: 11px; color: #ba68c8; margin-top: 3px;">📅 ${fechaTexto}</div></div><span style="font-size: 16px;" title="${miEval === "" ? 'Pendiente' : 'Evaluada'}">${miEval === "" ? "⏳" : "✅"}</span>`;
+          itemLista.innerHTML = `<div style="flex-grow: 1; overflow: hidden; margin-right: 10px;"><div style="font-size: 14px; color: #5d4037; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;">${esc(p.pregunta)}</div><div style="font-size: 11px; color: #ba68c8; margin-top: 3px;">📅 ${fechaTexto}</div></div><span style="font-size: 16px;" title="${miEval === "" ? 'Pendiente' : 'Evaluada'}">${miEval === "" ? "⏳" : "✅"}</span>`;
           cont.appendChild(itemLista);
         });
       }).obtenerPreguntasActivasBd();
@@ -1198,16 +1239,16 @@
       }).withFailureHandler(function(err){ mostrarNotificacion("Se perdió la conexión.", true); btn.disabled = false; btn.innerText = "Guardar Canción 🎵"; }).guardarCancion(datos);
     }
     function cargarPlaylist() {
-      cambiarPantalla('pantalla-ver-playlist'); document.getElementById('contenedorPlaylist').innerHTML = "<p>Cargando temazos... 🎧</p>";
+      cambiarPantalla('pantalla-ver-playlist'); google.script.run.withSuccessHandler(function() {}).marcarVisto({tipo: 'playlist'}); document.getElementById('contenedorPlaylist').innerHTML = "<p>Cargando temazos... 🎧</p>";
       google.script.run.withSuccessHandler(function(lista) {
         var contenedor = document.getElementById('contenedorPlaylist'); contenedor.innerHTML = "";
         let filtrada = lista.filter(item => esDeMiPareja(item.dedicada_por));
         if (filtrada.length === 0) { contenedor.innerHTML = "<p>Aún no hay canciones dedicadas.</p>"; return; }
         filtrada.forEach(item => {
           let card = document.createElement("div"); card.className = "mini-tarjeta";
-          let html = `<h4 class="mini-titulo" style="color:#ce93d8;">${item.titulo}</h4><span class="mini-tag" style="background:#e0e0e0; color:#5d4037;">De: ${item.dedicada_por}</span>`;
-          if(item.mensaje) html += `<p style="font-size:12px; font-style:italic; color:#8d6e63; margin:10px 0;">"${item.mensaje}"</p>`;
-          html += `<a href="${item.link}" target="_blank" class="btn-guardar" style="background-color:#ce93d8; display:block; text-align:center; text-decoration:none; margin-top:10px; padding:10px; font-size:14px;">▶️ Escuchar</a>`;
+          let html = `<h4 class="mini-titulo" style="color:#ce93d8;">${esc(item.titulo)}</h4><span class="mini-tag" style="background:#e0e0e0; color:#5d4037;">De: ${esc(item.dedicada_por)}</span>`;
+          if(item.mensaje) html += `<p style="font-size:12px; font-style:italic; color:#8d6e63; margin:10px 0;">"${esc(item.mensaje)}"</p>`;
+          if(safeUrl(item.link)) html += `<a href="${esc(safeUrl(item.link))}" target="_blank" rel="noopener noreferrer" class="btn-guardar" style="background-color:#ce93d8; display:block; text-align:center; text-decoration:none; margin-top:10px; padding:10px; font-size:14px;">▶️ Escuchar</a>`;
           card.innerHTML = html; contenedor.appendChild(card);
         });
       }).obtenerPlaylistBd();
@@ -1217,9 +1258,9 @@
     function enviarApuesta() {
       var prediccion = document.getElementById('prediccion').value; if(prediccion.trim() === "") { mostrarNotificacion("¡Escribe una predicción antes de guardar!", true); return; }
       var btn = document.getElementById('btnGuardar'); btn.innerText = "Guardando..."; btn.disabled = true;
-      var datos = { quien: Memoria.get('usuario_lovelink') || "Nax", prediccion: prediccion, monedas: document.getElementById('monedas').value };
+      var datos = { quien: Memoria.get('usuario_lovelink') || "", prediccion: prediccion, monedas: document.getElementById('monedas').value };
       google.script.run.withSuccessHandler(function(respuesta) {
-        if (respuesta.startsWith("ERROR:")) { mostrarNotificacion("Rayos, algo falló en Sheets", true); } 
+        if (respuesta.startsWith("ERROR:")) { mostrarNotificacion(respuesta.replace(/^ERROR:?\s*/, ""), true); } 
         else {
           mostrarNotificacion("¡Apuesta sellada! 🔒"); document.getElementById('prediccion').value = ""; document.getElementById('zona-resolucion').style.display = "none"; document.getElementById('btnEchamelo').style.display = "block"; document.getElementById('btnEchamelo').innerText = "🥁 Échamelo"; document.getElementById('btnEchamelo').disabled = false; cambiarPantalla('pantalla-espera-apuesta');
         }
