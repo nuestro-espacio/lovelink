@@ -475,7 +475,7 @@
     // =========================================================
     // VERSIÓN DE LA APP
     // ==========================================
-    const APP_VERSION = "v2.4"; 
+    const APP_VERSION = "v2.5"; 
     
     // Conectar el Service Worker para volverla PWA real
     if ('serviceWorker' in navigator) {
@@ -511,7 +511,7 @@
                 'guardarLugar', 'obtenerLugaresBd', 'actualizarLugar', 'agregarComentarioLugarBd',
                 'guardarEnBanco', 'obtenerPreguntasActivasBd', 'guardarRespuestaDiaria', 'guardarEvaluacionPareja',
                 'guardarCancion', 'obtenerPlaylistBd', 'guardarApuesta', 'obtenerAmbasApuestasPendientes',
-                'resolverAmbasApuestas', 'subirImagenDrive', 'actualizarPareja' // <-- NUEVO ENDPOINT
+                'resolverAmbasApuestas', 'subirImagenDrive', 'actualizarPareja', 'guardarAvatar'
               ];
               endpoints.forEach(accion => {
                 runner[accion] = function(...args) {
@@ -615,21 +615,19 @@
       var datos = { usuario: usr.toLowerCase(), pinHash: hashHex, pareja: pareja };
       
       google.script.run.withSuccessHandler(function(res) {
-        if(res.startsWith("ERROR")) {
+        if(typeof res === 'string' && res.startsWith("ERROR")) {
            mostrarNotificacion(res, true); btn.disabled = false; btn.innerText = "Entrar 🚀";
         } else {
            mostrarNotificacion("¡Acceso concedido! 🔓");
            
-           // Limpieza y forzado de memoria
            Memoria.set('usuario_lovelink', usr);
-           if(pareja) Memoria.set('pareja_lovelink', pareja);
+           var parejaFinal = (res && res.pareja) ? res.pareja : pareja;
+           if(parejaFinal) Memoria.set('pareja_lovelink', parejaFinal);
            
-           // Asignar avatar por default si no tiene uno guardado
-           if(!Memoria.get('avatar_estilo') || Memoria.get('avatar_estilo') === "") {
-               Memoria.set('avatar_estilo', 'https://api.dicebear.com/7.x/lorelei/svg?seed=' + usr + '&backgroundColor=f8bbd0');
-           }
+           var avatarFinal = (res && res.avatar) ? res.avatar : (Memoria.get('avatar_estilo') || ('https://api.dicebear.com/7.x/lorelei/svg?seed=' + usr + '&backgroundColor=f8bbd0'));
+           Memoria.set('avatar_estilo', avatarFinal);
            
-           var racha = res.split("EXITO: ")[1] || "0"; 
+           var racha = (res && res.racha !== undefined) ? res.racha : "0";
            Memoria.set('racha_lovelink', racha); 
            document.getElementById('txt-racha').innerText = racha;
            document.getElementById('login-pin').value = ""; 
@@ -739,7 +737,11 @@
         var obj = { nombre: "Avatar_" + usuario + "_" + new Date().getTime(), tipo: dataInfo[0].match(/:([^;]+);/)[1], base64: dataInfo[1] };
         google.script.run.withSuccessHandler(function(url) {
           if (url.startsWith("ERROR:")) { mostrarNotificacion("Detalle: " + url.replace("ERROR:", ""), true); btn.innerText = "Guardar Perfil 💾"; btn.disabled = false; } 
-          else { document.getElementById('hidden-avatar-url').value = url; finalizarGuardadoPerfil(usuario, pareja, url); }
+          else {
+            document.getElementById('hidden-avatar-url').value = url;
+            google.script.run.guardarAvatar({usuario: usuario, avatarUrl: url});
+            finalizarGuardadoPerfil(usuario, pareja, url);
+          }
         }).subirImagenDrive(obj);
       } else { finalizarGuardadoPerfil(usuario, pareja, document.getElementById('avatar-preview').src); }
     }
@@ -752,6 +754,7 @@
       const usuario = Memoria.get('usuario_lovelink') || "Nax"; const pareja = Memoria.get('pareja_lovelink') || "";
       const avatarUrl = Memoria.get('avatar_estilo') || "https://api.dicebear.com/7.x/lorelei/svg?seed=Nax&backgroundColor=f8bbd0";
       document.getElementById('perfil-nombre').innerText = usuario; document.getElementById('avatar-img').src = avatarUrl;
+      if(document.getElementById('avatar-preview')) document.getElementById('avatar-preview').src = avatarUrl;
       if(document.getElementById('input-usuario')) { document.getElementById('input-usuario').value = usuario; document.getElementById('input-pareja').value = pareja; }
     }
 
