@@ -110,7 +110,7 @@
         <button class="btn-menu" style="background-color: #ce93d8;" onclick="cambiarPantalla('pantalla-playlist-menu')">🎵<span>Playlist</span></button>
         <button class="btn-menu" style="background-color: #ec407a;" onclick="prepararApuesta()">🎲<span>Apuestas</span></button>
         <button class="btn-menu btn-full" style="background-color: #ffb74d;" onclick="abrirTiendaCupones()">🎟️<span>Tienda de Cupones</span></button>
-        <button class="btn-menu btn-full" style="background-color: #1e88e5; margin-top:0;" onclick="abrirRewind()">⏪<span>LoveLink Rewind</span></button>
+        <button id="btn-rewind" class="btn-menu btn-full" style="background-color: #1e88e5; margin-top:0; display:none;" onclick="abrirRewind()">⏪<span>LoveLink Rewind</span></button>
       </div>
     </div>
 
@@ -475,7 +475,7 @@
     // =========================================================
     // VERSIÓN DE LA APP
     // ==========================================
-    const APP_VERSION = "v2.2"; 
+    const APP_VERSION = "v2.3"; 
     
     // Conectar el Service Worker para volverla PWA real
     if ('serviceWorker' in navigator) {
@@ -563,10 +563,20 @@
     function cerrarModal() { document.getElementById('capa-modal').style.display = 'none'; accionModalPendiente = null; }
     function ejecutarModal() { if(accionModalPendiente) accionModalPendiente(); cerrarModal(); }
     
+    function verificarFechaRewind() {
+      const hoy = new Date();
+      const claveHoy = (hoy.getMonth() + 1) + "-" + hoy.getDate();
+      const fechasEspeciales = ["3-8", "7-22", "12-21"];
+      const btnRewind = document.getElementById('btn-rewind');
+      if (btnRewind) {
+        btnRewind.style.display = fechasEspeciales.includes(claveHoy) ? 'flex' : 'none';
+      }
+    }
+
     function cambiarPantalla(idPantalla) {
       document.querySelectorAll('.pantalla').forEach(function(p) { p.classList.remove('activa'); });
       document.getElementById(idPantalla).classList.add('activa');
-      if(idPantalla === 'pantalla-menu') revisarCampanita();
+      if(idPantalla === 'pantalla-menu') { revisarCampanita(); verificarFechaRewind(); }
     }
     
     function mostrarNotificacion(mensaje, esError = false) {
