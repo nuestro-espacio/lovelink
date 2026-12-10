@@ -1,44 +1,45 @@
-const CACHE_NAME = 'lovelink-v2.9'; 
-const urlsToCache = [
-  './',
-  './index.html',
-  './manifest.json'
-];
+const CACHE_NAME = 'lovelink-v3.0';
+const PRECACHE = ['./', './index.html', './manifest.json', './icon.png', './icon-192.png', './apple-touch-icon.png'];
 
-// Instalar el Service Worker y guardar en caché
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(urlsToCache))
+    caches.open(CACHE_NAME).then(cache =>
+      Promise.allSettled(PRECACHE.map(u => cache.add(u)))
+    )
   );
   self.skipWaiting();
 });
 
-// Activar y borrar cachés viejos (Anti-fantasmas)
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(cacheNames => {
-      return Promise.all(
-        cacheNames.map(cacheName => {
-          if (cacheName !== CACHE_NAME) {
-            return caches.delete(cacheName); 
-          }
-        })
-      );
-    })
+    caches.keys().then(names => Promise.all(names.filter(n => n !== CACHE_NAME).map(n => caches.delete(n))))
   );
   self.clients.claim();
 });
 
-// Interceptar peticiones
 self.addEventListener('fetch', event => {
-  // Las llamadas a tu base de datos (Apps Script) SIEMPRE van a internet, nunca al caché
-  if (event.request.url.includes('script.google.com')) {
-    event.respondWith(fetch(event.request));
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  const esHTML = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
+  if (esHTML) {
+    event.respondWith(
+      fetch(req).then(res => {
+        if (res && res.ok) { const copia = res.clone(); caches.open(CACHE_NAME).then(c => c.put(req, copia)); }
+        return res;
+      }).catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
+    );
     return;
   }
   event.respondWith(
-    caches.match(event.request)
-      .then(response => response || fetch(event.request))
+    caches.match(req).then(cached => {
+      const red = fetch(req).then(res => {
+        if (res && res.ok) { const copia = res.clone(); caches.open(CACHE_NAME).then(c => c.put(req, copia)); }
+        return res;
+      }).catch(() => cached);
+      return cached || red;
+    })
   );
 });
