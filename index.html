@@ -2,13 +2,12 @@
 <html>
   <head>
     <base target="_top">
-    <!-- Etiquetas de instalación Nativa (PWA) -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="LoveLink">
-    <meta name="theme-color" content="#fce4ec">
+    <meta name="theme-color" content="#edf3f9">
     <link rel="manifest" href="./manifest.json">
     <link rel="apple-touch-icon" href="./apple-touch-icon.png">
     <link rel="icon" type="image/png" href="./icon.png">
@@ -17,67 +16,66 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
     <style>
-      body { font-family: 'Comfortaa', cursive; background-color: #fce4ec; color: #5d4037; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
-      .tarjeta { background: white; border-radius: 25px; padding: 30px; box-shadow: 0 10px 20px rgba(236, 64, 122, 0.15); text-align: center; max-width: 400px; width: 100%; margin-top: 10px; }
-      h1, h2, h3 { color: #ec407a; margin-bottom: 5px; }
-      .tarjeta > h2 { position: sticky; top: 0; background: white; padding: 12px 0 10px 0; margin-top: 0; z-index: 20; border-bottom: 2px solid #fce4ec; }
-      p { font-size: 14px; color: #8d6e63; margin-bottom: 25px; }
+      body { font-family: 'Comfortaa', cursive; background-color: #edf3f9; color: #2c3e50; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+      .tarjeta { background: white; border-radius: 25px; padding: 30px; box-shadow: 0 10px 20px rgba(59, 110, 165, 0.14); text-align: center; max-width: 400px; width: 100%; margin-top: 10px; box-sizing: border-box; }
+      h1, h2, h3 { color: #3b6ea5; margin-bottom: 5px; }
+      .tarjeta > h2 { position: sticky; top: 0; background: white; padding: 12px 0 10px 0; margin-top: 0; z-index: 20; border-bottom: 2px solid #edf3f9; }
+      p { font-size: 14px; color: #647b91; margin-bottom: 25px; }
       .grid-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-      .btn-menu { background-color: #ffb74d; color: white; border: none; border-radius: 20px; padding: 20px 10px; font-size: 15px; font-family: 'Comfortaa', cursive; font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: transform 0.2s; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-      .btn-menu:hover { transform: scale(1.05); }
-      .btn-full { grid-column: span 2; background-color: #ec407a; }
+      .btn-menu { background-color: #5b8ec9; color: white; border: none; border-radius: 20px; padding: 20px 10px; font-size: 15px; font-family: 'Comfortaa', cursive; font-weight: bold; cursor: pointer; box-shadow: 0 4px 8px rgba(37, 70, 109, 0.14); transition: transform 0.2s; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+      .btn-menu:hover { transform: scale(1.04); }
+      .btn-full { grid-column: span 2; background-color: #3b6ea5; }
       .form-group { text-align: left; margin-bottom: 15px; }
-      label { font-size: 13px; font-weight: bold; color: #ec407a; display: block; margin-bottom: 5px; }
-      input, select, textarea { width: 100%; padding: 12px; border: 2px solid #f8bbd0; border-radius: 15px; font-family: 'Comfortaa', cursive; color: #5d4037; box-sizing: border-box; outline: none; }
-      input:focus, select:focus, textarea:focus { border-color: #ec407a; }
-      .btn-guardar { background-color: #81c784; color: white; border: none; border-radius: 20px; padding: 15px; width: 100%; font-size: 16px; font-family: 'Comfortaa', cursive; font-weight: bold; cursor: pointer; margin-top: 10px; }
-      .btn-guardar:disabled { background-color: #bcaaa4; cursor: not-allowed; }
-      .btn-volver { background-color: transparent; color: #8d6e63; border: none; margin-top: 15px; text-decoration: underline; font-family: 'Comfortaa', cursive; cursor: pointer; }
+      label { font-size: 13px; font-weight: bold; color: #3b6ea5; display: block; margin-bottom: 5px; }
+      input, select, textarea { width: 100%; padding: 12px; border: 2px solid #c7d9ec; border-radius: 15px; font-family: 'Comfortaa', cursive; color: #2c3e50; box-sizing: border-box; outline: none; background-color: #ffffff; }
+      input:focus, select:focus, textarea:focus { border-color: #3b6ea5; }
+      .btn-guardar { background-color: #5ca891; color: white; border: none; border-radius: 20px; padding: 15px; width: 100%; font-size: 16px; font-family: 'Comfortaa', cursive; font-weight: bold; cursor: pointer; margin-top: 10px; }
+      .btn-guardar:disabled { background-color: #a9b8c7; cursor: not-allowed; }
+      .btn-volver { background-color: transparent; color: #647b91; border: none; margin-top: 15px; text-decoration: underline; font-family: 'Comfortaa', cursive; cursor: pointer; }
       .pantalla { display: none; }
       .activa { display: block; }
       .grid-galeria { display: grid; gap: 15px; margin-top: 15px; text-align: left; }
-      .mini-tarjeta { background: #fffafb; border: 2px solid #f8bbd0; border-radius: 15px; padding: 15px; cursor: pointer; transition: transform 0.2s; }
-      .mini-tarjeta:hover { transform: scale(1.02); border-color: #ec407a; }
-      .mini-titulo { font-size: 16px; color: #ec407a; font-weight: bold; margin: 0 0 5px 0; }
-      .mini-tag { display: inline-block; background: #ffcc80; color: #5d4037; font-size: 11px; padding: 3px 8px; border-radius: 10px; margin-right: 5px; font-weight: bold; margin-bottom: 5px;}
+      .mini-tarjeta { background: #f7fafe; border: 2px solid #c7d9ec; border-radius: 15px; padding: 15px; cursor: pointer; transition: transform 0.2s; }
+      .mini-tarjeta:hover { transform: scale(1.02); border-color: #3b6ea5; }
+      .mini-titulo { font-size: 16px; color: #3b6ea5; font-weight: bold; margin: 0 0 5px 0; }
+      .mini-tag { display: inline-block; background: #dceaf7; color: #2c3e50; font-size: 11px; padding: 3px 8px; border-radius: 10px; margin-right: 5px; font-weight: bold; margin-bottom: 5px; }
       .filtro-scroller { display: flex; overflow-x: auto; gap: 10px; padding-bottom: 10px; margin-top: 10px; }
-      .filtro-btn { background: #eeeeee; border: none; border-radius: 15px; padding: 8px 15px; font-family: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; color: #5d4037; }
-      .filtro-btn.activo { background: #ec407a; color: white; }
+      .filtro-btn { background: #e6eef7; border: none; border-radius: 15px; padding: 8px 15px; font-family: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; color: #2c3e50; }
+      .filtro-btn.activo { background: #3b6ea5; color: white; }
       .avatar-container { text-align: center; margin-bottom: 20px; }
-      .avatar-img { width: 120px; height: 120px; border-radius: 50%; background-color: #fce4ec; border: 4px solid #ec407a; object-fit: cover; }
+      .avatar-img { width: 120px; height: 120px; border-radius: 50%; background-color: #edf3f9; border: 4px solid #3b6ea5; object-fit: cover; }
       .lluvia-monedas { font-size: 50px; text-align: center; display: none; animation: saltar 1s ease-in-out infinite; }
       @keyframes saltar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
-      #toast { visibility: hidden; min-width: 250px; background-color: #81c784; color: white; text-align: center; border-radius: 20px; padding: 16px; position: fixed; z-index: 100; left: 50%; bottom: 30px; transform: translateX(-50%); font-size: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+      #toast { visibility: hidden; min-width: 250px; background-color: #5ca891; color: white; text-align: center; border-radius: 20px; padding: 16px; position: fixed; z-index: 100; left: 50%; bottom: 30px; transform: translateX(-50%); font-size: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
       #toast.mostrar { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
       @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
       @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
     </style>
   </head>
   <body>
-    <!-- MODALES Y NOTIFICACIONES -->
     <div id="toast"></div>
     
-    <div id="capa-modal" class="overlay-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(252, 228, 236, 0.85); z-index:9999; flex-direction:column; justify-content:center; align-items:center; backdrop-filter: blur(5px);">
-      <div class="caja-modal" style="background:white; border-radius:25px; padding:30px; text-align:center; max-width:300px; width:90%; box-shadow:0 10px 25px rgba(236,64,122,0.3); border:2px solid #f8bbd0;">
-        <h2 id="modal-titulo" style="color:#ec407a; margin-top:0; font-size:22px;">...</h2>
-        <p id="modal-mensaje" style="color:#8d6e63; font-size:15px; margin-bottom:20px; line-height:1.5;">...</p>
+    <div id="capa-modal" class="overlay-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(237, 243, 249, 0.88); z-index:9999; flex-direction:column; justify-content:center; align-items:center; backdrop-filter: blur(5px);">
+      <div class="caja-modal" style="background:white; border-radius:25px; padding:30px; text-align:center; max-width:300px; width:90%; box-shadow:0 10px 25px rgba(59,110,165,0.25); border:2px solid #c7d9ec;">
+        <h2 id="modal-titulo" style="color:#3b6ea5; margin-top:0; font-size:22px;">...</h2>
+        <p id="modal-mensaje" style="color:#647b91; font-size:15px; margin-bottom:20px; line-height:1.5;">...</p>
         <button class="btn-guardar" id="btn-modal-confirmar" onclick="ejecutarModal()" style="width:100%; margin-bottom:10px;">Confirmar</button>
-        <button class="btn-volver" onclick="cerrarModal()" style="width:100%; margin-top:0; padding:10px; color:#bcaaa4;">Cancelar</button>
+        <button class="btn-volver" onclick="cerrarModal()" style="width:100%; margin-top:0; padding:10px; color:#8fa3b8;">Cancelar</button>
       </div>
     </div>
 
-    <div id="visor-imagenes" class="overlay-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:10000; flex-direction:column; justify-content:center; align-items:center;">
+    <div id="visor-imagenes" class="overlay-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(19,32,48,0.88); z-index:10000; flex-direction:column; justify-content:center; align-items:center;">
       <span style="position:absolute; top:20px; right:25px; color:white; font-size:40px; font-weight:bold; cursor:pointer;" onclick="document.getElementById('visor-imagenes').style.display='none'">&times;</span>
       <img id="img-visor" src="" style="max-width:95%; max-height:80%; border-radius:15px; object-fit:contain;">
     </div>
 
     <!-- PANTALLA LOGIN -->
     <div id="pantalla-login" class="tarjeta pantalla activa">
-      <h1>💖 LoveLink</h1>
+      <h1>💙 LoveLink</h1>
       <p>Tu espacio privado y seguro</p>
       <div class="form-group" style="text-align: center;">
         <label style="text-align: left;">Tu apodo</label>
-        <input type="text" id="login-usuario" placeholder="Ej. Nax">
+        <input type="text" id="login-usuario" placeholder="Ej. Alex">
       </div>
       <div class="form-group" style="text-align: center;">
         <label style="text-align: left;">Tu PIN Secreto (4 dígitos)</label>
@@ -85,35 +83,35 @@
       </div>
       <div class="form-group" id="zona-pareja-login">
         <label>¿Con quién juegas? (Solo si es tu primera vez)</label>
-        <input type="text" id="login-pareja" placeholder="Ej. Mi amor">
+        <input type="text" id="login-pareja" placeholder="Ej. Sam">
       </div>
-      <button class="btn-guardar" id="btnLogin" style="background-color: #ec407a;" onclick="ejecutarLogin()">Entrar 🚀</button>
+      <button class="btn-guardar" id="btnLogin" style="background-color: #3b6ea5;" onclick="ejecutarLogin()">Entrar 🚀</button>
     </div>
 
     <!-- PANTALLA MENÚ -->
     <div id="pantalla-menu" class="tarjeta pantalla">
-      <h1>💖 LoveLink</h1>
+      <h1>💙 LoveLink</h1>
       <p>Nuestro espacio privado</p>
       
       <div style="display: flex; justify-content: center; gap: 15px; margin-bottom: 20px; align-items:center;">
-        <div style="background:#ffcc80; padding:10px 15px; border-radius:20px; font-weight:bold; color:#e65100; font-size:14px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);" title="Racha de Confesionario">
+        <div style="background:#f8e5a8; padding:10px 15px; border-radius:20px; font-weight:bold; color:#8a5210; font-size:14px; box-shadow: 0 4px 6px rgba(37,70,109,0.1);" title="Racha de Confesionario">
            🔥 <span id="txt-racha">0</span>
         </div>
-        <button class="btn-guardar" style="background-color: #ba68c8; width: auto; padding: 10px 20px; margin-top: 0;" onclick="abrirPerfil()">👤 Mi Perfil</button>
-        <button id="btn-campanita" class="btn-guardar" style="background-color: #e0e0e0; width: auto; padding: 10px 20px; margin-top: 0; position: relative;" onclick="abrirPerfil()">
-          🔔<span id="indicador-noti" style="display:none; position:absolute; top:-5px; right:-5px; background:#ec407a; color:white; border-radius:50%; width:20px; height:20px; font-size:12px; line-height:20px; font-weight:bold;">!</span>
+        <button class="btn-guardar" style="background-color: #5072a7; width: auto; padding: 10px 20px; margin-top: 0;" onclick="abrirPerfil()">👤 Mi Perfil</button>
+        <button id="btn-campanita" class="btn-guardar" style="background-color: #dce6f0; width: auto; padding: 10px 20px; margin-top: 0; position: relative;" onclick="abrirPerfil()">
+          🔔<span id="indicador-noti" style="display:none; position:absolute; top:-5px; right:-5px; background:#d96b78; color:white; border-radius:50%; width:20px; height:20px; font-size:12px; line-height:20px; font-weight:bold;">!</span>
         </button>
       </div>
       
       <div class="grid-menu">
-        <button class="btn-menu" style="background-color: #e57373;" onclick="cambiarPantalla('pantalla-wishlist-menu')">🎁<span>Wishlist</span></button>
-        <button class="btn-menu" style="background-color: #ba68c8;" onclick="cambiarPantalla('pantalla-pelis-menu')">🍿<span>Cartelera</span></button>
-        <button class="btn-menu" style="background-color: #4fc3f7;" onclick="cambiarPantalla('pantalla-lugares-menu')">🗺️<span>Lugares</span></button>
-        <button class="btn-menu" style="background-color: #81c784;" onclick="if(checkPareja()) cambiarPantalla('pantalla-preguntas-menu')">❓<span>Preguntas</span></button>
-        <button class="btn-menu" style="background-color: #ce93d8;" onclick="cambiarPantalla('pantalla-playlist-menu')">🎵<span>Playlist</span></button>
-        <button class="btn-menu" style="background-color: #ec407a;" onclick="prepararApuesta()">🎲<span>Apuestas</span></button>
-        <button class="btn-menu btn-full" style="background-color: #ffb74d;" onclick="abrirTiendaCupones()">🎟️<span>Tienda de Cupones</span></button>
-        <button id="btn-rewind" class="btn-menu btn-full" style="background-color: #1e88e5; margin-top:0; display:none;" onclick="abrirRewind()">⏪<span>LoveLink Rewind</span></button>
+        <button class="btn-menu" style="background-color: #5b8ec9;" onclick="cambiarPantalla('pantalla-wishlist-menu')">🎁<span>Wishlist</span></button>
+        <button class="btn-menu" style="background-color: #6c7ec4;" onclick="cambiarPantalla('pantalla-pelis-menu')">🍿<span>Cartelera</span></button>
+        <button class="btn-menu" style="background-color: #5fa8b5;" onclick="cambiarPantalla('pantalla-lugares-menu')">🗺️<span>Lugares</span></button>
+        <button class="btn-menu" style="background-color: #5ca891;" onclick="if(checkPareja()) cambiarPantalla('pantalla-preguntas-menu')">❓<span>Preguntas</span></button>
+        <button class="btn-menu" style="background-color: #7e8ce0;" onclick="cambiarPantalla('pantalla-playlist-menu')">🎵<span>Playlist</span></button>
+        <button class="btn-menu" style="background-color: #365985;" onclick="prepararApuesta()">🎲<span>Apuestas</span></button>
+        <button class="btn-menu btn-full" style="background-color: #e6b85c;" onclick="abrirTiendaCupones()">🎟️<span>Tienda de Cupones</span></button>
+        <button id="btn-rewind" class="btn-menu btn-full" style="background-color: #25466d; margin-top:0; display:none;" onclick="abrirRewind()">⏪<span>LoveLink Rewind</span></button>
       </div>
     </div>
 
@@ -131,12 +129,12 @@
       <h2>👤 Mi Perfil</h2>
       <div class="avatar-container">
         <img id="avatar-img" class="avatar-img" src="" alt="Avatar">
-        <h3 id="perfil-nombre" style="color: #ec407a; margin: 10px 0 5px 0;">Cargando...</h3>
+        <h3 id="perfil-nombre" style="color: #3b6ea5; margin: 10px 0 5px 0;">Cargando...</h3>
         <p style="margin: 0; font-size: 12px; cursor: pointer; text-decoration: underline;" onclick="abrirEdicionPerfil()">Editar perfil ✏️</p>
       </div>
-      <div id="centro-notificaciones" style="background:#fffafb; border:2px dashed #f8bbd0; border-radius:15px; padding:15px; text-align:left; margin-bottom:15px;">
-         <h4 style="color:#ba68c8; margin-top:0; text-align:center;">🔔 Novedades</h4>
-         <div id="lista-notificaciones" style="font-size:13px; color:#5d4037;">Cargando...</div>
+      <div id="centro-notificaciones" style="background:#f7fafe; border:2px dashed #c7d9ec; border-radius:15px; padding:15px; text-align:left; margin-bottom:15px;">
+         <h4 style="color:#5072a7; margin-top:0; text-align:center;">🔔 Novedades</h4>
+         <div id="lista-notificaciones" style="font-size:13px; color:#2c3e50;">Cargando...</div>
       </div>
       <button class="btn-volver" onclick="cambiarPantalla('pantalla-menu')">Regresar</button>
     </div>
@@ -146,15 +144,15 @@
       <h2>✨ Tu Perfil</h2>
       <p>Configura tu usuario para esta app</p>
       <div class="avatar-container">
-        <img id="avatar-preview" class="avatar-img" src="https://api.dicebear.com/7.x/lorelei/svg?seed=Nax&backgroundColor=f8bbd0" alt="Avatar Preview">
+        <img id="avatar-preview" class="avatar-img" src="https://api.dicebear.com/7.x/lorelei/svg?seed=LoveLink&backgroundColor=c7d9ec" alt="Avatar Preview">
       </div>
       <div class="form-group">
         <label>¿Cuál es tu apodo?</label>
-        <input type="text" id="input-usuario" placeholder="Ej. Nax" minlength="3" maxlength="30">
+        <input type="text" id="input-usuario" placeholder="Ej. Alex" minlength="3" maxlength="30">
       </div>
       <div class="form-group">
         <label>¿Con quién juegas? (Su apodo)</label>
-        <input type="text" id="input-pareja" placeholder="Ej. Mi amor (Opcional por ahora)" maxlength="30">
+        <input type="text" id="input-pareja" placeholder="Ej. Sam (Opcional por ahora)" maxlength="30">
       </div>
       <div class="form-group">
         <label>Sube tu foto de perfil</label>
@@ -169,15 +167,15 @@
     <div id="pantalla-wishlist-menu" class="tarjeta pantalla">
       <h2>🎁 Wishlist</h2>
       <p>Lo que me gustaría tener</p>
-      <button class="btn-guardar" style="background-color: #e57373; margin-bottom: 10px;" onclick="cambiarPantalla('pantalla-agregar-wishlist')">➕ Agregar Antojo</button>
-      <button class="btn-guardar" style="background-color: #4fc3f7; margin-bottom: 10px;" onclick="cargarWishlist('mi')">👀 Ver mi Wishlist</button>
-      <button class="btn-guardar" style="background-color: #ba68c8; margin-bottom: 10px;" onclick="cargarWishlist('pareja')">🕵️‍♀️ Ver Wishlist de mi Pareja</button>
-      <button class="btn-guardar" style="background-color: #81c784; margin-bottom: 10px;" onclick="cargarWishlist('compras')">🛍️ Mis Compras (Sorpresas)</button>
+      <button class="btn-guardar" style="background-color: #5b8ec9; margin-bottom: 10px;" onclick="cambiarPantalla('pantalla-agregar-wishlist')">➕ Agregar Antojo</button>
+      <button class="btn-guardar" style="background-color: #5fa8b5; margin-bottom: 10px;" onclick="cargarWishlist('mi')">👀 Ver mi Wishlist</button>
+      <button class="btn-guardar" style="background-color: #6c7ec4; margin-bottom: 10px;" onclick="cargarWishlist('pareja')">🕵️‍♀️ Ver Wishlist de mi Pareja</button>
+      <button class="btn-guardar" style="background-color: #5ca891; margin-bottom: 10px;" onclick="cargarWishlist('compras')">🛍️ Mis Compras (Sorpresas)</button>
       <button class="btn-volver" onclick="cambiarPantalla('pantalla-menu')">Regresar</button>
     </div>
     <div id="pantalla-agregar-wishlist" class="tarjeta pantalla">
       <h2>➕ Nuevo Antojo</h2>
-      <div class="form-group"><label>¿Qué es?</label><textarea id="wish-desc" rows="3" placeholder="Ej. El termo rosa de gatitos..."></textarea></div>
+      <div class="form-group"><label>¿Qué es?</label><textarea id="wish-desc" rows="3" placeholder="Ej. Una taza térmica azul..."></textarea></div>
       <div class="form-group"><label>Link (Opcional)</label><input type="text" id="wish-link" placeholder="Liga de Amazon, MercadoLibre..."></div>
       <div class="form-group"><label>Rango de precio (Opcional)</label><input type="text" id="wish-precio" placeholder="Ej. $300 - $500"></div>
       <div class="form-group">
@@ -202,9 +200,9 @@
     <div id="pantalla-pelis-menu" class="tarjeta pantalla">
       <h2>🍿 Cartelera</h2>
       <p>¿Qué vamos a ver hoy?</p>
-      <button class="btn-guardar" style="background-color: #ffb74d; margin-bottom: 10px;" onclick="cambiarPantalla('pantalla-agregar-peli')">➕ Agregar a la lista</button>
-      <button class="btn-guardar" style="background-color: #4fc3f7; margin-bottom: 10px;" onclick="cargarPelis('por_ver')">👀 Lista por ver</button>
-      <button class="btn-guardar" style="background-color: #ba68c8; margin-bottom: 10px;" onclick="cargarPelis('vistas')">⭐ Ya vistas y Reseñas</button>
+      <button class="btn-guardar" style="background-color: #e6b85c; margin-bottom: 10px;" onclick="cambiarPantalla('pantalla-agregar-peli')">➕ Agregar a la lista</button>
+      <button class="btn-guardar" style="background-color: #5fa8b5; margin-bottom: 10px;" onclick="cargarPelis('por_ver')">👀 Lista por ver</button>
+      <button class="btn-guardar" style="background-color: #6c7ec4; margin-bottom: 10px;" onclick="cargarPelis('vistas')">⭐ Ya vistas y Reseñas</button>
       <button class="btn-volver" onclick="cambiarPantalla('pantalla-menu')">Regresar</button>
     </div>
     <div id="pantalla-agregar-peli" class="tarjeta pantalla">
@@ -223,16 +221,16 @@
         <select id="plataforma-peli"><option value="Netflix">Netflix</option><option value="Prime">Prime Video</option><option value="Max">Max</option><option value="Disney+">Disney+</option><option value="CrunchyRoll">CrunchyRoll</option><option value="YouTube">YouTube</option><option value="Pirata">No sé, ¿Cuevana?</option></select>
       </div>
       <div class="form-group"><label>Link del Trailer (Opcional)</label><input type="text" id="link-peli" placeholder="Pega la liga aquí"></div>
-      <button class="btn-guardar" id="btnGuardarPeli" style="background-color: #ba68c8;" onclick="enviarPeli()">Guardar en la lista</button>
+      <button class="btn-guardar" id="btnGuardarPeli" style="background-color: #6c7ec4;" onclick="enviarPeli()">Guardar en la lista</button>
       <button class="btn-volver" onclick="cambiarPantalla('pantalla-pelis-menu')">Cancelar</button>
     </div>
     <div id="pantalla-ver-pelis" class="tarjeta pantalla">
       <h2 id="titulo-pelis-view">👀 Cartelera</h2>
-      <div id="filtros-pelis" style="background:#fffafb; padding:15px; border-radius:15px; margin-bottom:15px; border:2px dashed #90caf9; display:none;">
+      <div id="filtros-pelis" style="background:#f7fafe; padding:15px; border-radius:15px; margin-bottom:15px; border:2px dashed #8ebec8; display:none;">
         <div class="form-group" style="margin-bottom:10px;"><select id="filtro-cat-pelis" onchange="renderizarPelis()"><option value="Todas">Cualquier formato</option><option value="Película">Película</option><option value="Serie Corta">Serie Corta</option><option value="Serie Larga">Serie Larga</option><option value="Anime">Anime</option><option value="Documental">Documental</option></select></div>
         <div class="form-group" style="margin-bottom:10px;"><select id="filtro-gen-pelis" onchange="renderizarPelis()"><option value="Todos">Cualquier género</option><option value="Comedia">Comedia</option><option value="Romance">Romántico</option><option value="Terror">Terror / Suspenso</option><option value="Acción">Acción / Sci-Fi</option><option value="Drama">Drama</option><option value="Reality">Reality / TV Show</option></select></div>
         <div class="form-group" style="margin-bottom:10px;"><select id="filtro-plat-pelis" onchange="renderizarPelis()"><option value="Todas">Cualquier plataforma</option><option value="Netflix">Netflix</option><option value="Prime">Prime Video</option><option value="Max">Max</option><option value="Disney+">Disney+</option><option value="CrunchyRoll">CrunchyRoll</option><option value="YouTube">YouTube</option><option value="Pirata">No sé, ¿Cuevana?</option></select></div>
-        <button class="btn-guardar" style="background-color: #ba68c8; padding:10px; margin-top:5px;" onclick="tirarDadoPelis()">🎲 Elegir al azar</button>
+        <button class="btn-guardar" style="background-color: #6c7ec4; padding:10px; margin-top:5px;" onclick="tirarDadoPelis()">🎲 Elegir al azar</button>
       </div>
       <div id="contenedorPelis" class="grid-galeria"></div>
       <button class="btn-volver" onclick="cambiarPantalla('pantalla-pelis-menu')">Regresar</button>
@@ -246,7 +244,7 @@
         <select id="eval-peli-estrellas"><option value="⭐⭐⭐⭐⭐">⭐⭐⭐⭐⭐ ¡Obra maestra!</option><option value="⭐⭐⭐⭐">⭐⭐⭐⭐ Muy buena</option><option value="⭐⭐⭐">⭐⭐⭐ Palomera</option><option value="⭐⭐">⭐⭐ Mhe...</option><option value="⭐">⭐ Pésima</option></select>
       </div>
       <div class="form-group"><label>Reseña</label><textarea id="eval-peli-resena" rows="3" placeholder="Escribe aquí qué les pareció..."></textarea></div>
-      <button class="btn-guardar" style="background-color: #ba68c8;" onclick="guardarEvaluacionPeli()">Guardar Reseña</button>
+      <button class="btn-guardar" style="background-color: #6c7ec4;" onclick="guardarEvaluacionPeli()">Guardar Reseña</button>
       <button class="btn-volver" onclick="cambiarPantalla('pantalla-ver-pelis')">Cancelar</button>
     </div>
 
@@ -254,8 +252,8 @@
     <div id="pantalla-cupones-menu" class="tarjeta pantalla">
       <h2>🎟️ Tienda de Cupones</h2>
       <p>Canjea tus monedas o crea un regalo</p>
-      <p style="font-weight:bold; color:#ec407a;">Mis monedas: <span id="txt-mis-monedas">...</span> 🪙</p>
-      <button class="btn-guardar" style="background-color: #ba68c8; margin-bottom: 10px;" onclick="prepararCrearCupon()">➕ Crear un Cupón</button>
+      <p style="font-weight:bold; color:#3b6ea5;">Mis monedas: <span id="txt-mis-monedas">...</span> 🪙</p>
+      <button class="btn-guardar" style="background-color: #5072a7; margin-bottom: 10px;" onclick="prepararCrearCupon()">➕ Crear un Cupón</button>
       <div id="contenedorCupones" class="grid-galeria"></div>
       <button class="btn-volver" onclick="cambiarPantalla('pantalla-menu')">Regresar</button>
     </div>
@@ -269,11 +267,11 @@
 
     <!-- MODULO: LUGARES -->
     <div id="pantalla-lugares-menu" class="tarjeta pantalla">
-      <h2>🗺️ El Mapa del Amor</h2>
+      <h2>🗺️ El Mapa de Citas</h2>
       <p>¿Qué plan traemos hoy?</p>
-      <button class="btn-guardar" style="background-color: #ffb74d; margin-bottom: 10px;" onclick="cambiarPantalla('pantalla-lugares')">📍 Poner en el radar</button>
-      <button class="btn-guardar" style="background-color: #4fc3f7; margin-bottom: 10px;" onclick="abrirGaleria()">👀 Ver nuestra colección</button>
-      <button class="btn-guardar" style="background-color: #ba68c8; margin-bottom: 10px;" onclick="prepararDado()">🎲 ¿A dónde me vas a llevar? 😏</button>
+      <button class="btn-guardar" style="background-color: #e6b85c; margin-bottom: 10px;" onclick="cambiarPantalla('pantalla-lugares')">📍 Poner en el radar</button>
+      <button class="btn-guardar" style="background-color: #5fa8b5; margin-bottom: 10px;" onclick="abrirGaleria()">👀 Ver nuestra colección</button>
+      <button class="btn-guardar" style="background-color: #5072a7; margin-bottom: 10px;" onclick="prepararDado()">🎲 ¿A dónde me vas a llevar? 😏</button>
       <button class="btn-volver" onclick="cambiarPantalla('pantalla-menu')">Regresar</button>
     </div>
     <div id="pantalla-lugares" class="tarjeta pantalla">
@@ -307,7 +305,7 @@
         <button class="filtro-btn" onclick="filtrarCategoria('Actividad', this)">Actividad</button>
         <button class="filtro-btn" onclick="filtrarCategoria('Otro', this)">Otro</button>
       </div>
-      <div id="estadoCarga" style="color: #ec407a; font-size: 14px; margin-top: 15px;">Cargando lugares...</div>
+      <div id="estadoCarga" style="color: #3b6ea5; font-size: 14px; margin-top: 15px;">Cargando lugares...</div>
       <div id="contenedorLugares" class="grid-galeria"></div>
       <button class="btn-volver" onclick="cambiarPantalla('pantalla-lugares-menu')">Regresar</button>
     </div>
@@ -319,19 +317,19 @@
       <div class="form-group"><label>Opinión / Reseña</label><textarea id="eval-lugar-resena" rows="3"></textarea></div>
       <div class="form-group"><label>Tags (Separados por coma)</label><input type="text" id="eval-lugar-tags" placeholder="Ej. chilaquiles, terraza"></div>
       <div class="form-group"><label>Sube una foto (Opcional)</label><input type="file" id="input-foto-lugar" accept="image/*" onchange="procesarFotoLocal(this, 'lugar-preview')"><div style="text-align:center; margin-top:10px;"><img id="lugar-preview" style="max-width:100%; border-radius:15px; display:none;"></div></div>
-      <button class="btn-guardar" id="btnGuardarEvalLugar" style="background-color: #ba68c8;" onclick="guardarEvaluacionLugar()">Guardar Recuerdo</button>
+      <button class="btn-guardar" id="btnGuardarEvalLugar" style="background-color: #5072a7;" onclick="guardarEvaluacionLugar()">Guardar Recuerdo</button>
       <button class="btn-volver" onclick="cambiarPantalla('pantalla-galeria')">Cancelar</button>
     </div>
     <div id="pantalla-detalle-lugar" class="tarjeta pantalla">
       <h2 id="det-lugar-nombre" style="margin-bottom:5px;">...</h2>
-      <span id="det-lugar-tags" class="mini-tag" style="background:#e1bee7; color:#4a148c;"></span>
-      <div style="text-align:center; margin: 15px 0;"><img id="det-lugar-img" src="" style="width:100%; height:200px; object-fit:cover; border-radius:15px; cursor:pointer; display:none;" onclick="abrirVisorImagen(this.src)"><p id="hint-foto" style="font-size:11px; color:#8d6e63; margin-top:5px; display:none;">Toca la foto para ampliarla 🔍</p></div>
+      <span id="det-lugar-tags" class="mini-tag" style="background:#dceaf7; color:#25466d;"></span>
+      <div style="text-align:center; margin: 15px 0;"><img id="det-lugar-img" src="" style="width:100%; height:200px; object-fit:cover; border-radius:15px; cursor:pointer; display:none;" onclick="abrirVisorImagen(this.src)"><p id="hint-foto" style="font-size:11px; color:#647b91; margin-top:5px; display:none;">Toca la foto para ampliarla 🔍</p></div>
       <p id="det-lugar-estrellas" style="font-size:22px; margin:5px 0;"></p>
-      <div id="det-lugar-historial" style="background:#fffafb; padding:15px; border-radius:10px; text-align:left; font-size:13px; color:#5d4037; white-space: pre-wrap; margin-bottom:15px; border:1px solid #f8bbd0;"></div>
+      <div id="det-lugar-historial" style="background:#f7fafe; padding:15px; border-radius:10px; text-align:left; font-size:13px; color:#2c3e50; white-space: pre-wrap; margin-bottom:15px; border:1px solid #c7d9ec;"></div>
       <div class="form-group" id="zona-nuevo-comentario" style="display:none; text-align:left;">
         <label>Agregar nueva visita:</label><textarea id="input-nuevo-comentario-lugar" rows="2"></textarea>
         <label style="margin-top:10px;">Subir otra foto (Opcional):</label><input type="file" id="input-nueva-foto-lugar" accept="image/*" onchange="procesarFotoLocal(this, 'nueva-foto-preview')"><img id="nueva-foto-preview" style="max-width:100px; border-radius:10px; display:none; margin-top:5px;">
-        <button class="btn-guardar" id="btnGuardarComentarioLugar" style="background-color:#4fc3f7; padding:10px; margin-top:5px;" onclick="agregarComentarioLugar()">Agregar nota 📝</button>
+        <button class="btn-guardar" id="btnGuardarComentarioLugar" style="background-color:#5fa8b5; padding:10px; margin-top:5px;" onclick="agregarComentarioLugar()">Agregar nota 📝</button>
       </div>
       <input type="hidden" id="hidden-detalle-lugar-id">
       <button class="btn-volver" onclick="cambiarPantalla('pantalla-galeria')">Regresar</button>
@@ -343,33 +341,33 @@
        <div class="form-group"><label>Estrellas (Si ya fuimos)</label><select id="estrellasLugarDado"><option value="Cualquiera">Cualquiera</option><option value="⭐⭐⭐⭐⭐">⭐⭐⭐⭐⭐</option><option value="⭐⭐⭐⭐">⭐⭐⭐⭐ o más</option><option value="⭐⭐⭐">⭐⭐⭐ o más</option></select></div>
        <div class="form-group"><label>Ubicación General</label><select id="tipoZonaDado" onchange="actualizarZonasDado()"><option value="CDMX">CDMX</option><option value="Otro">Otro estado</option></select></div>
        <div class="form-group"><label>Delegación / Estado</label><select id="zonaLugarDado"></select></div>
-       <button class="btn-guardar" style="background-color: #ba68c8; margin-bottom: 10px;" onclick="tirarDadoLugares()">Tirar los dados 🎲</button>
+       <button class="btn-guardar" style="background-color: #5072a7; margin-bottom: 10px;" onclick="tirarDadoLugares()">Tirar los dados 🎲</button>
        <button class="btn-volver" onclick="cambiarPantalla('pantalla-lugares-menu')">Cancelar</button>
     </div>
     <div id="pantalla-dado-resultado" class="tarjeta pantalla">
       <h2>🎲 El Dado ha hablado</h2>
       <div id="dado-cargando" style="font-size: 50px; animation: saltar 0.5s infinite;">🎲</div>
-      <div id="dado-resultado-caja" style="display: none; background: #fffafb; border: 2px dashed #ba68c8; border-radius: 15px; padding: 20px; margin-top: 15px;">
-        <h3 id="dado-lugar-nombre" style="color: #ba68c8; margin: 0 0 10px 0; font-size: 22px;">...</h3>
-        <span id="dado-lugar-categoria" class="mini-tag" style="background: #e1bee7; color: #4a148c; font-size: 13px;">...</span>
-        <span id="dado-lugar-zona" class="mini-tag" style="background: #ffcc80; color: #5d4037; font-size: 13px;">...</span>
+      <div id="dado-resultado-caja" style="display: none; background: #f7fafe; border: 2px dashed #5072a7; border-radius: 15px; padding: 20px; margin-top: 15px;">
+        <h3 id="dado-lugar-nombre" style="color: #3b6ea5; margin: 0 0 10px 0; font-size: 22px;">...</h3>
+        <span id="dado-lugar-categoria" class="mini-tag" style="background: #dceaf7; color: #25466d; font-size: 13px;">...</span>
+        <span id="dado-lugar-zona" class="mini-tag" style="background: #f8e5a8; color: #6e450d; font-size: 13px;">...</span>
       </div>
-      <button class="btn-guardar" id="btn-re-tirar" style="background-color: #ba68c8; display: none; margin-top: 15px;" onclick="tirarDadoLugares()">Tirar de nuevo 🎲</button>
+      <button class="btn-guardar" id="btn-re-tirar" style="background-color: #5072a7; display: none; margin-top: 15px;" onclick="tirarDadoLugares()">Tirar de nuevo 🎲</button>
       <button class="btn-volver" onclick="cambiarPantalla('pantalla-lugares-menu')">Regresar</button>
     </div>
 
     <!-- MODULO: PREGUNTAS -->
     <div id="pantalla-preguntas-menu" class="tarjeta pantalla">
       <h2>❓ Conozcámonos más</h2>
-      <button class="btn-guardar" style="background-color: #81c784; margin-bottom: 10px;" onclick="cambiarPantalla('pantalla-crear-pregunta')">➕ Aportar al Banco</button>
-      <button class="btn-guardar" style="background-color: #4fc3f7; margin-bottom: 10px;" onclick="cargarPreguntasPendientes()">🤔 Responder pendientes</button>
-      <button class="btn-guardar" style="background-color: #ba68c8; margin-bottom: 10px;" onclick="cargarHistorialRespuestas()">💞 Resultados y Evaluación</button>
+      <button class="btn-guardar" style="background-color: #5ca891; margin-bottom: 10px;" onclick="cambiarPantalla('pantalla-crear-pregunta')">➕ Aportar al Banco</button>
+      <button class="btn-guardar" style="background-color: #5fa8b5; margin-bottom: 10px;" onclick="cargarPreguntasPendientes()">🤔 Responder pendientes</button>
+      <button class="btn-guardar" style="background-color: #6c7ec4; margin-bottom: 10px;" onclick="cargarHistorialRespuestas()">💙 Resultados y Evaluación</button>
       <button class="btn-volver" onclick="cambiarPantalla('pantalla-menu')">Regresar</button>
     </div>
     <div id="pantalla-crear-pregunta" class="tarjeta pantalla">
       <h2>➕ Aportar al Banco</h2>
       <div class="form-group"><label>¿Qué quieres que respondamos?</label><textarea id="input-nueva-pregunta" rows="3"></textarea></div>
-      <button class="btn-guardar" id="btnGuardarPregunta" onclick="enviarAlBanco()" style="background-color: #81c784;">Mandar al Banco 🏦</button>
+      <button class="btn-guardar" id="btnGuardarPregunta" onclick="enviarAlBanco()" style="background-color: #5ca891;">Mandar al Banco 🏦</button>
       <button class="btn-volver" onclick="cambiarPantalla('pantalla-preguntas-menu')">Cancelar</button>
     </div>
     <div id="pantalla-responder-preguntas" class="tarjeta pantalla">
@@ -380,38 +378,38 @@
     </div>
     <div id="pantalla-resolver-abierta" class="tarjeta pantalla">
       <h2>💬 El confesionario</h2>
-      <h3 id="txt-pregunta-abierta" style="color:#5d4037; margin-bottom:20px;">...</h3>
+      <h3 id="txt-pregunta-abierta" style="color:#2c3e50; margin-bottom:20px;">...</h3>
       <input type="hidden" id="hidden-abierta-id">
       <div class="form-group"><label>Mi respuesta sincera:</label><textarea id="input-respuesta-mia" rows="2"></textarea></div>
       <div class="form-group"><label id="lbl-respuesta-pareja">Lo que creo que responderá mi pareja:</label><textarea id="input-respuesta-pareja" rows="2"></textarea></div>
       <div class="form-group"><label>¿Quién puede leer esto?</label><select id="select-visibilidad-abierta"><option value="Público">Visible para ambos (10 🪙)</option><option value="Privado">Solo para mí (5 🪙)</option></select></div>
-      <button class="btn-guardar" id="btnEnviarRespuesta" style="background-color:#81c784;" onclick="enviarRespuestaDiaria()">Guardar y Bloquear 🔒</button>
+      <button class="btn-guardar" id="btnEnviarRespuesta" style="background-color:#5ca891;" onclick="enviarRespuestaDiaria()">Guardar y Bloquear 🔒</button>
       <button class="btn-volver" onclick="cargarPreguntasPendientes()">Cancelar</button>
     </div>
     <div id="pantalla-historial-menu" class="tarjeta pantalla">
-      <h2>💞 Resultados</h2>
+      <h2>💙 Resultados</h2>
       <div id="contenedorHistorial" style="text-align: left; margin-top: 15px;"></div>
       <button class="btn-volver" onclick="cambiarPantalla('pantalla-preguntas-menu')">Regresar</button>
     </div>
     <div id="pantalla-evaluar-respuestas" class="tarjeta pantalla">
       <h2>⚖️ El momento de la verdad</h2>
-      <h3 id="txt-eval-pregunta" style="color:#5d4037; margin-bottom:5px;">...</h3>
-      <p id="txt-eval-fecha" style="font-size:12px; color:#ba68c8; margin-top:0; margin-bottom:20px; font-weight:bold;">...</p>
+      <h3 id="txt-eval-pregunta" style="color:#2c3e50; margin-bottom:5px;">...</h3>
+      <p id="txt-eval-fecha" style="font-size:12px; color:#5072a7; margin-top:0; margin-bottom:20px; font-weight:bold;">...</p>
       <input type="hidden" id="hidden-eval-id">
-      <div style="background:#fffafb; padding:15px; border-radius:15px; border:2px dashed #ffb74d; margin-bottom:15px; text-align:left;">
-        <label style="color:#ec407a;">Tu respuesta real fue:</label><p id="txt-eval-mi-resp" style="font-weight:bold; color:#5d4037; margin: 5px 0 15px 0;">...</p>
-        <label style="color:#ffb74d;">Tu pareja apostó que dirías:</label><p id="txt-eval-su-apuesta" style="font-weight:bold; color:#5d4037; margin: 5px 0 15px 0;">...</p>
+      <div style="background:#f7fafe; padding:15px; border-radius:15px; border:2px dashed #8ebec8; margin-bottom:15px; text-align:left;">
+        <label style="color:#3b6ea5;">Tu respuesta real fue:</label><p id="txt-eval-mi-resp" style="font-weight:bold; color:#2c3e50; margin: 5px 0 15px 0;">...</p>
+        <label style="color:#5fa8b5;">Tu pareja apostó que dirías:</label><p id="txt-eval-su-apuesta" style="font-weight:bold; color:#2c3e50; margin: 5px 0 15px 0;">...</p>
         <div id="zona-calificar" style="display:none; margin-top:10px;">
-          <label style="color:#ba68c8;">¿Le atinó a la tuya?</label>
+          <label style="color:#5072a7;">¿Le atinó a la tuya?</label>
           <select id="select-calificacion" style="margin-bottom:10px;"><option value="Sí">Sí (me conoce demasiado) [+5 🪙]</option><option value="Más o menos">Más o menos [+3 🪙]</option><option value="No">No :( [0 🪙]</option></select>
-          <button class="btn-guardar" id="btnGuardarEvaluacion" style="background-color:#ffb74d;" onclick="enviarEvaluacion()">Calificar a mi pareja ⚖️</button>
+          <button class="btn-guardar" id="btnGuardarEvaluacion" style="background-color:#e6b85c;" onclick="enviarEvaluacion()">Calificar a mi pareja ⚖️</button>
         </div>
-        <div id="zona-ya-calificado" style="display:none; margin-top:10px;"><label style="color:#81c784;">Ya evaluaste esta respuesta como: <span id="txt-mi-calificacion" style="font-weight:bold;"></span></label></div>
+        <div id="zona-ya-calificado" style="display:none; margin-top:10px;"><label style="color:#5ca891;">Ya evaluaste esta respuesta como: <span id="txt-mi-calificacion" style="font-weight:bold;"></span></label></div>
       </div>
-      <div style="background:#e3f2fd; padding:15px; border-radius:15px; border:2px dashed #90caf9; text-align:left;">
-        <label style="color:#1976d2;">La respuesta real de tu pareja fue:</label><p id="txt-eval-su-resp" style="font-weight:bold; color:#5d4037; margin: 5px 0 15px 0;">...</p>
-        <label style="color:#4fc3f7;">Tú apostaste que diría:</label><p id="txt-eval-mi-apuesta" style="font-weight:bold; color:#5d4037; margin: 5px 0 15px 0;">...</p>
-        <label style="color:#ba68c8; font-size:12px; font-weight:bold; display:block; margin-top:10px;" id="txt-estado-su-calificacion">Esperando a que tu pareja te califique... ⏳</label>
+      <div style="background:#eef4fb; padding:15px; border-radius:15px; border:2px dashed #6c7ec4; text-align:left;">
+        <label style="color:#25466d;">La respuesta real de tu pareja fue:</label><p id="txt-eval-su-resp" style="font-weight:bold; color:#2c3e50; margin: 5px 0 15px 0;">...</p>
+        <label style="color:#5b8ec9;">Tú apostaste que diría:</label><p id="txt-eval-mi-apuesta" style="font-weight:bold; color:#2c3e50; margin: 5px 0 15px 0;">...</p>
+        <label style="color:#5072a7; font-size:12px; font-weight:bold; display:block; margin-top:10px;" id="txt-estado-su-calificacion">Esperando a que tu pareja te califique... ⏳</label>
       </div>
       <button class="btn-volver" onclick="cargarHistorialRespuestas()">Regresar</button>
     </div>
@@ -419,8 +417,8 @@
     <!-- MODULO: PLAYLIST -->
     <div id="pantalla-playlist-menu" class="tarjeta pantalla">
       <h2>🎵 Nuestra Playlist</h2>
-      <button class="btn-guardar" style="background-color: #ce93d8; margin-bottom: 10px;" onclick="cambiarPantalla('pantalla-agregar-cancion')">➕ Dedicar canción</button>
-      <button class="btn-guardar" style="background-color: #ba68c8; margin-bottom: 10px;" onclick="cargarPlaylist()">🎧 Escuchar Playlist</button>
+      <button class="btn-guardar" style="background-color: #7e8ce0; margin-bottom: 10px;" onclick="cambiarPantalla('pantalla-agregar-cancion')">➕ Dedicar canción</button>
+      <button class="btn-guardar" style="background-color: #5072a7; margin-bottom: 10px;" onclick="cargarPlaylist()">🎧 Escuchar Playlist</button>
       <button class="btn-volver" onclick="cambiarPantalla('pantalla-menu')">Regresar</button>
     </div>
     <div id="pantalla-agregar-cancion" class="tarjeta pantalla">
@@ -428,7 +426,7 @@
       <div class="form-group"><label>Título</label><input type="text" id="titulo-cancion"></div>
       <div class="form-group"><label>Link YouTube/Spotify</label><input type="text" id="link-cancion"></div>
       <div class="form-group"><label>Mensaje especial</label><textarea id="mensaje-cancion" rows="3"></textarea></div>
-      <button class="btn-guardar" id="btnGuardarCancion" style="background-color: #ce93d8;" onclick="enviarCancion()">Guardar Canción 🎵</button>
+      <button class="btn-guardar" id="btnGuardarCancion" style="background-color: #7e8ce0;" onclick="enviarCancion()">Guardar Canción 🎵</button>
       <button class="btn-volver" onclick="cambiarPantalla('pantalla-playlist-menu')">Cancelar</button>
     </div>
     <div id="pantalla-ver-playlist" class="tarjeta pantalla">
@@ -447,26 +445,26 @@
     </div>
     <div id="pantalla-espera-apuesta" class="tarjeta pantalla">
       <h2>🎲 ¡La moneda está en el aire!</h2>
-      <button class="btn-guardar" id="btnEchamelo" style="background-color: #ba68c8; font-size: 18px; padding: 20px;" onclick="jugarEchamelo()">🥁 Échamelo</button>
+      <button class="btn-guardar" id="btnEchamelo" style="background-color: #5072a7; font-size: 18px; padding: 20px;" onclick="jugarEchamelo()">🥁 Échamelo</button>
       <div id="zona-resolucion" style="display: none; margin-top: 20px; text-align: left;">
-        <div style="background: #fffafb; padding: 15px; border-radius: 15px; border: 2px dashed #f8bbd0; margin-bottom: 15px;">
-          <label style="color:#ec407a;">Tú apostaste que pediría:</label><p id="res-prediccion-yo" style="font-weight: bold; color: #5d4037; margin: 5px 0 10px 0;">...</p>
+        <div style="background: #f7fafe; padding: 15px; border-radius: 15px; border: 2px dashed #8ebec8; margin-bottom: 15px;">
+          <label style="color:#3b6ea5;">Tú apostaste que pediría:</label><p id="res-prediccion-yo" style="font-weight: bold; color: #2c3e50; margin: 5px 0 10px 0;">...</p>
           <label>¿Le atinaste?</label><select id="eval-yo"><option value="Atinó">🎯 Sí le atiné</option><option value="Casi">🤏 Casi casi</option><option value="Falló">❌ Nel pastel</option></select>
         </div>
-        <div style="background: #e3f2fd; padding: 15px; border-radius: 15px; border: 2px dashed #90caf9; margin-bottom: 20px;">
-          <label style="color:#1976d2;">Tu pareja apostó que pedirías:</label><p id="res-prediccion-el" style="font-weight: bold; color: #5d4037; margin: 5px 0 10px 0;">...</p>
+        <div style="background: #eef4fb; padding: 15px; border-radius: 15px; border: 2px dashed #6c7ec4; margin-bottom: 20px;">
+          <label style="color:#25466d;">Tu pareja apostó que pedirías:</label><p id="res-prediccion-el" style="font-weight: bold; color: #2c3e50; margin: 5px 0 10px 0;">...</p>
           <label>¿Le atinó?</label><select id="eval-el"><option value="Atinó">🎯 Sí le atinó</option><option value="Casi">🤏 Casi casi</option><option value="Falló">❌ Nel pastel</option></select>
         </div>
-        <button class="btn-guardar" id="btnCalcularBalance" style="background-color: #81c784;" onclick="confirmarResultados()">Ver Balance 🪙</button>
+        <button class="btn-guardar" id="btnCalcularBalance" style="background-color: #5ca891;" onclick="confirmarResultados()">Ver Balance 🪙</button>
       </div>
       <button class="btn-volver" onclick="cambiarPantalla('pantalla-menu')" style="font-size: 12px; margin-top: 20px;">Volver al menú principal</button>
     </div>
     <div id="pantalla-balance-apuesta" class="tarjeta pantalla">
       <h2>🏆 Balance Final</h2>
       <div id="animacion-monedas" class="lluvia-monedas" style="display: block;">🪙🪙🪙</div>
-      <div style="text-align: left; background: white; padding: 15px; border-radius: 15px; margin-top: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
-        <p style="color: #ec407a; font-weight: bold; margin-bottom: 5px;">En esta apuesta:</p>
-        <ul style="font-size: 13px; color: #5d4037; padding-left: 20px; margin-top: 5px; line-height: 1.5;">
+      <div style="text-align: left; background: #f7fafe; padding: 15px; border-radius: 15px; margin-top: 15px; border: 1px solid #c7d9ec;">
+        <p style="color: #3b6ea5; font-weight: bold; margin-bottom: 5px;">En esta apuesta:</p>
+        <ul style="font-size: 13px; color: #2c3e50; padding-left: 20px; margin-top: 5px; line-height: 1.5;">
           <li id="txt-balance-yo" style="margin-bottom: 10px;">...</li>
           <li id="txt-balance-el">...</li>
         </ul>
@@ -476,12 +474,8 @@
 
     <!-- JAVASCRIPT Y CONEXIÓN API -->
     <script>
-    // =========================================================
-    // VERSIÓN DE LA APP
-    // ==========================================
-    const APP_VERSION = "v2.9"; 
-    
-    // Conectar el Service Worker para volverla PWA real
+    const APP_VERSION = "v3.0";
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js')
@@ -491,10 +485,9 @@
     }
 
     document.addEventListener("DOMContentLoaded", function() {
-        // Mostrar versión en el menú
         document.querySelectorAll('.btn-guardar, #btnCalcularBalance').forEach(function(b) { b.dataset.orig = b.textContent; });
         let versionTag = document.createElement("p");
-        versionTag.style.cssText = "font-size: 10px; color: #bcaaa4; margin-top: -15px; margin-bottom: 20px;";
+        versionTag.style.cssText = "font-size: 10px; color: #8fa3b8; margin-top: -15px; margin-bottom: 20px;";
         versionTag.innerText = "Versión: " + APP_VERSION;
         let menuTitle = document.querySelector("#pantalla-menu p");
         menuTitle.parentNode.insertBefore(versionTag, menuTitle.nextSibling);
@@ -549,7 +542,6 @@
       remove: function(key) { try { localStorage.removeItem(key); } catch(e) {} }
     };
 
-    // ---------- v2.9: utilidades de seguridad y red ----------
     function esc(v) { return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, function(ch) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
     function safeUrl(u) { u = String(u || '').trim(); return /^https?:\/\//i.test(u) ? u : ''; }
     function tipoDataUrl(cab) { var m = /:([^;]+);/.exec(cab || ''); return m ? m[1] : 'image/jpeg'; }
@@ -614,7 +606,7 @@
     }
     
     function mostrarNotificacion(mensaje, esError = false) {
-      var toast = document.getElementById("toast"); toast.innerText = mensaje; toast.style.backgroundColor = esError ? "#ec407a" : "#81c784"; 
+      var toast = document.getElementById("toast"); toast.innerText = mensaje; toast.style.backgroundColor = esError ? "#d96b78" : "#5ca891"; 
       toast.className = "mostrar"; setTimeout(function(){ toast.className = toast.className.replace("mostrar", ""); }, 3000);
     }
 
@@ -664,12 +656,12 @@
            Memoria.set('usuario_lovelink', usr);
            if (res && res.token) Memoria.set('token_lovelink', res.token);
            if (res && res.parejaOk === false && (res.pareja || pareja)) {
-             setTimeout(function() { mostrarNotificacion("Tu pareja aún no te agrega a ti como su pareja 💞 (cuando lo haga se activa todo)", true); }, 3200);
+             setTimeout(function() { mostrarNotificacion("Tu pareja aún no te agrega a ti como su pareja 💙 (cuando lo haga se activa todo)", true); }, 3200);
            }
            var parejaFinal = (res && res.pareja) ? res.pareja : pareja;
            if(parejaFinal) Memoria.set('pareja_lovelink', parejaFinal);
            
-           var avatarFinal = (res && res.avatar) ? res.avatar : ('https://api.dicebear.com/7.x/lorelei/svg?seed=' + encodeURIComponent(usr) + '&backgroundColor=f8bbd0');
+           var avatarFinal = (res && res.avatar) ? res.avatar : ('https://api.dicebear.com/7.x/lorelei/svg?seed=' + encodeURIComponent(usr) + '&backgroundColor=c7d9ec');
            Memoria.set('avatar_estilo', avatarFinal);
            
            var racha = (res && res.racha !== undefined) ? res.racha : "0";
@@ -693,17 +685,17 @@
           document.getElementById('rewind-cargando').style.display = 'none';
           if(!datos) { mostrarNotificacion("Aún no hay suficientes datos", true); return; }
           let html = `
-            <div style="background:#fffafb; padding:15px; border-radius:15px; border:2px dashed #ffb74d; margin-bottom:15px;">
-              <h3 style="color:#e65100; margin-top:0;">🗺️ ${datos.lugares} Lugares</h3><p style="margin:0;">descubiertos juntos.</p>
+            <div style="background:#f7fafe; padding:15px; border-radius:15px; border:2px dashed #5fa8b5; margin-bottom:15px;">
+              <h3 style="color:#2b6875; margin-top:0;">🗺️ ${datos.lugares} Lugares</h3><p style="margin:0;">descubiertos juntos.</p>
             </div>
-            <div style="background:#e3f2fd; padding:15px; border-radius:15px; border:2px dashed #90caf9; margin-bottom:15px;">
-              <h3 style="color:#1976d2; margin-top:0;">🍿 ${datos.pelis} Películas</h3><p style="margin:0;">vistas acurrucados.</p>
+            <div style="background:#eef4fb; padding:15px; border-radius:15px; border:2px dashed #5b8ec9; margin-bottom:15px;">
+              <h3 style="color:#25466d; margin-top:0;">🍿 ${datos.pelis} Películas</h3><p style="margin:0;">vistas acurrucados.</p>
             </div>
-            <div style="background:#f3e5f5; padding:15px; border-radius:15px; border:2px dashed #ce93d8; margin-bottom:15px;">
-              <h3 style="color:#4a148c; margin-top:0;">🎲 ${datos.apuestasGanadas} Apuestas ganadas</h3><p style="margin:0;">por ti, robándole a tu pareja <b>${datos.monedasApuestas} monedas</b> limpias.</p>
+            <div style="background:#f1f3fc; padding:15px; border-radius:15px; border:2px dashed #7e8ce0; margin-bottom:15px;">
+              <h3 style="color:#3d4c96; margin-top:0;">🎲 ${datos.apuestasGanadas} Apuestas ganadas</h3><p style="margin:0;">por ti, robándole a tu pareja <b>${datos.monedasApuestas} monedas</b> limpias.</p>
             </div>
-            <div style="background:#e8f5e9; padding:15px; border-radius:15px; border:2px dashed #81c784; margin-bottom:15px;">
-              <h3 style="color:#2e7d32; margin-top:0;">❓ ${datos.preguntas || 0} Preguntas</h3><p style="margin:0;">respondidas juntos en el confesionario.</p>
+            <div style="background:#eef8f5; padding:15px; border-radius:15px; border:2px dashed #5ca891; margin-bottom:15px;">
+              <h3 style="color:#2d6e5a; margin-top:0;">❓ ${datos.preguntas || 0} Preguntas</h3><p style="margin:0;">respondidas juntos en el confesionario.</p>
             </div>`;
           document.getElementById('rewind-contenido').innerHTML = html; document.getElementById('rewind-contenido').style.display = 'block';
        }).obtenerRewind(Memoria.get('usuario_lovelink'), Memoria.get('pareja_lovelink'));
@@ -714,8 +706,8 @@
       google.script.run.withSuccessHandler(function(notis) {
         var tieneAlertas = Array.isArray(notis) && notis.length > 0 && !notis[0].includes("Nada nuevo") && !notis[0].includes("Aún no hay");
         var indicador = document.getElementById('indicador-noti'); var btnCampa = document.getElementById('btn-campanita');
-        if(tieneAlertas) { indicador.style.display = 'block'; btnCampa.style.animation = 'saltar 1s infinite'; btnCampa.style.backgroundColor = '#ffb74d'; } 
-        else { indicador.style.display = 'none'; btnCampa.style.animation = 'none'; btnCampa.style.backgroundColor = '#e0e0e0'; }
+        if(tieneAlertas) { indicador.style.display = 'block'; btnCampa.style.animation = 'saltar 1s infinite'; btnCampa.style.backgroundColor = '#e6b85c'; } 
+        else { indicador.style.display = 'none'; btnCampa.style.animation = 'none'; btnCampa.style.backgroundColor = '#dce6f0'; }
       }).obtenerResumenNotificaciones(Memoria.get('usuario_lovelink'), Memoria.get('pareja_lovelink'));
     }
 
@@ -762,7 +754,7 @@
            "⚠️ ¿Cambiar Pareja?", 
            "¿Estás segur@ de cambiar tu pareja? Se perderán las conexiones con los datos de tu pareja anterior.",
            "Sí, cambiar", 
-           "#ef5350", 
+           "#d96b78", 
            function() { procesarGuardadoPerfil(usuario, pareja); }
          );
       } else {
@@ -809,7 +801,7 @@
     }
     function cargarDatosPerfil() {
       const usuario = Memoria.get('usuario_lovelink') || ""; const pareja = Memoria.get('pareja_lovelink') || "";
-      const avatarUrl = Memoria.get('avatar_estilo') || "https://api.dicebear.com/7.x/lorelei/svg?seed=Nax&backgroundColor=f8bbd0";
+      const avatarUrl = Memoria.get('avatar_estilo') || ('https://api.dicebear.com/7.x/lorelei/svg?seed=' + encodeURIComponent(usuario || 'LoveLink') + '&backgroundColor=c7d9ec');
       document.getElementById('perfil-nombre').innerText = usuario; document.getElementById('avatar-img').src = avatarUrl;
       if(document.getElementById('avatar-preview')) document.getElementById('avatar-preview').src = avatarUrl;
       if(document.getElementById('input-usuario')) { document.getElementById('input-usuario').readOnly = !!Memoria.get('usuario_lovelink'); document.getElementById('input-usuario').value = usuario; document.getElementById('input-pareja').value = pareja; }
@@ -860,20 +852,20 @@
         filtrada.forEach(item => {
           let div = document.createElement("div"); div.className = "mini-tarjeta";
           let html = `<div style="display:flex; justify-content:space-between; align-items:flex-start;"><div style="flex-grow:1;"><h4 class="mini-titulo">${esc(item.descripcion)}</h4>`;
-          if(item.precio) html += `<span class="mini-tag" style="background:#e0e0e0;">${esc(item.precio)}</span>`;
-          if(safeUrl(item.link)) html += `<a href="${esc(safeUrl(item.link))}" target="_blank" rel="noopener noreferrer" class="mini-tag" style="background:#4fc3f7; color:white; text-decoration:none;">Ver Link</a>`;
+          if(item.precio) html += `<span class="mini-tag" style="background:#e6eef7;">${esc(item.precio)}</span>`;
+          if(safeUrl(item.link)) html += `<a href="${esc(safeUrl(item.link))}" target="_blank" rel="noopener noreferrer" class="mini-tag" style="background:#5fa8b5; color:white; text-decoration:none;">Ver Link</a>`;
           html += `</div>`;
           if(safeUrl(item.foto)) { html += `<img src="${esc(safeUrl(item.foto))}" style="width:70px; height:70px; object-fit:cover; border-radius:10px; margin-left:10px; cursor:pointer;" onclick="abrirVisorImagen(this.src)">`; }
           html += `</div>`;
-          if (tipo === 'mi') { html += `<br><button class="filtro-btn" style="background:#ef5350; color:white; margin-top:10px;" onclick="accionWishlist('${esc(item.id)}', 'eliminar')">Eliminar 🗑️</button>`; } 
-          else if (tipo === 'pareja') { html += `<br><button class="filtro-btn" style="background:#81c784; color:white; margin-top:10px;" onclick="accionWishlist('${esc(item.id)}', 'comprar')">¡Lo compré! 🎁</button>`; }
+          if (tipo === 'mi') { html += `<br><button class="filtro-btn" style="background:#d96b78; color:white; margin-top:10px;" onclick="accionWishlist('${esc(item.id)}', 'eliminar')">Eliminar 🗑️</button>`; } 
+          else if (tipo === 'pareja') { html += `<br><button class="filtro-btn" style="background:#5ca891; color:white; margin-top:10px;" onclick="accionWishlist('${esc(item.id)}', 'comprar')">¡Lo compré! 🎁</button>`; }
           div.innerHTML = html; contenedor.appendChild(div);
         });
       }).obtenerWishlistBd();
     }
     function accionWishlist(id, accion) {
       let esComprar = accion === 'comprar';
-      mostrarModal(esComprar ? "🎁 Sorpresa" : "🗑️ Eliminar antojo", esComprar ? "¿Seguro que ya compraste esto? Desaparecerá de su lista." : "¿Seguro que quieres borrar este antojo?", esComprar ? "¡Lo compré!" : "Sí, eliminar", esComprar ? "#81c784" : "#ef5350", function() {
+      mostrarModal(esComprar ? "🎁 Sorpresa" : "🗑️ Eliminar antojo", esComprar ? "¿Seguro que ya compraste esto? Desaparecerá de su lista." : "¿Seguro que quieres borrar este antojo?", esComprar ? "¡Lo compré!" : "Sí, eliminar", esComprar ? "#5ca891" : "#d96b78", function() {
           mostrarNotificacion("Procesando...", false);
           google.script.run.withSuccessHandler(function(res){ mostrarNotificacion("¡Hecho! ✅"); cambiarPantalla('pantalla-wishlist-menu'); }).accionWishlist(id, accion, Memoria.get('usuario_lovelink'));
       });
@@ -905,11 +897,11 @@
       if (filtrada.length === 0) { contenedor.innerHTML = "<p>No hay títulos con estos filtros 🍿</p>"; return; }
       filtrada.forEach(item => {
         let div = document.createElement("div"); div.className = "mini-tarjeta";
-        let html = `<h4 class="mini-titulo">${esc(item.titulo)}</h4><span class="mini-tag">${esc(item.categoria)}</span><span class="mini-tag" style="background:#e1bee7; color:#4a148c;">${esc(item.genero)}</span>`;
-        if (item.plataforma) html += `<span class="mini-tag" style="background:#ffcc80; color:#5d4037;">📺 ${esc(item.plataforma)}</span>`;
-        if(safeUrl(item.link)) html += `<a href="${esc(safeUrl(item.link))}" target="_blank" rel="noopener noreferrer" class="mini-tag" style="background:#4fc3f7; color:white; text-decoration:none;">Trailer / Ver</a>`;
-        if (tipoVistaPelis === 'por_ver') { html += `<br><button class="filtro-btn" style="background:#ffb74d; color:white; margin-top:10px;" onclick="abrirEvaluacionPeli('${esc(item.id)}')">¡Ya la vimos! ⭐</button>`; } 
-        else if (tipoVistaPelis === 'vistas') { html += `<p style="margin-top:10px; margin-bottom:5px; font-size:16px;">${esc(item.calificacion)}</p>`; if(item.resena) html += `<p style="font-size:12px; font-style:italic; color:#8d6e63;">"${esc(item.resena)}"</p>`; }
+        let html = `<h4 class="mini-titulo">${esc(item.titulo)}</h4><span class="mini-tag">${esc(item.categoria)}</span><span class="mini-tag" style="background:#dde4fa; color:#314280;">${esc(item.genero)}</span>`;
+        if (item.plataforma) html += `<span class="mini-tag" style="background:#f8e5a8; color:#6e450d;">📺 ${esc(item.plataforma)}</span>`;
+        if(safeUrl(item.link)) html += `<a href="${esc(safeUrl(item.link))}" target="_blank" rel="noopener noreferrer" class="mini-tag" style="background:#5fa8b5; color:white; text-decoration:none;">Trailer / Ver</a>`;
+        if (tipoVistaPelis === 'por_ver') { html += `<br><button class="filtro-btn" style="background:#e6b85c; color:white; margin-top:10px;" onclick="abrirEvaluacionPeli('${esc(item.id)}')">¡Ya la vimos! ⭐</button>`; } 
+        else if (tipoVistaPelis === 'vistas') { html += `<p style="margin-top:10px; margin-bottom:5px; font-size:16px;">${esc(item.calificacion)}</p>`; if(item.resena) html += `<p style="font-size:12px; font-style:italic; color:#647b91;">"${esc(item.resena)}"</p>`; }
         div.innerHTML = html; contenedor.appendChild(div);
       });
     }
@@ -920,7 +912,7 @@
       if (filtrada.length === 0) { mostrarNotificacion("No hay opciones para elegir al azar", true); return; }
       let elegida = filtrada[Math.floor(Math.random() * filtrada.length)];
       let msg = "Preparen las palomitas, hoy toca:\n\n🎥 " + elegida.titulo; if (elegida.plataforma) msg += "\n📺 En: " + elegida.plataforma;
-      mostrarModal("🎲 ¡El dado ha hablado!", msg, "¡A verla!", "#ba68c8", function() { if(safeUrl(elegida.link)) window.open(safeUrl(elegida.link), '_blank', 'noopener'); });
+      mostrarModal("🎲 ¡El dado ha hablado!", msg, "¡A verla!", "#6c7ec4", function() { if(safeUrl(elegida.link)) window.open(safeUrl(elegida.link), '_blank', 'noopener'); });
     }
     function abrirEvaluacionPeli(id) { var pel = bdPelis.find(function(x) { return x.id === id; }); var titulo = pel ? pel.titulo : ""; document.getElementById('eval-peli-id').value = id; document.getElementById('eval-peli-titulo').innerText = titulo; document.getElementById('eval-peli-estrellas').value = "⭐⭐⭐⭐⭐"; document.getElementById('eval-peli-resena').value = ""; cambiarPantalla('pantalla-evaluar-peli'); }
     function guardarEvaluacionPeli() {
@@ -948,34 +940,34 @@
           let disponibles = cupones.filter(c => c.estatus === "Disponible"); let misDeudas = cupones.filter(c => c.estatus === "Cobrado" && String(c.creado_por).toLowerCase().trim() === me); let misPremios = cupones.filter(c => c.estatus === "Cobrado" && String(c.para_quien).toLowerCase().trim() === me);
           if (misPremios.length > 0) {
             let tituloPremios = document.createElement("h3"); tituloPremios.innerText = "¡Te deben estos premios! 🎁"; cont.appendChild(tituloPremios);
-            misPremios.forEach(c => { let card = document.createElement("div"); card.className = "mini-tarjeta"; card.style.border = "2px solid #4fc3f7"; card.innerHTML = `<h4 class='mini-titulo'>${esc(c.descripcion)}</h4><span class='mini-tag' style='background:#4fc3f7; color:white;'>Lo debe: ${esc(c.creado_por)}</span><br><button class="filtro-btn" style="background:#81c784; color:white; margin-top:10px;" onclick="cambiarEstatusCupon('${esc(c.id)}', 'Cumplido')">¡Ya lo recibí! ✅</button>`; cont.appendChild(card); }); cont.appendChild(document.createElement("hr"));
+            misPremios.forEach(c => { let card = document.createElement("div"); card.className = "mini-tarjeta"; card.style.border = "2px solid #5fa8b5"; card.innerHTML = `<h4 class='mini-titulo'>${esc(c.descripcion)}</h4><span class='mini-tag' style='background:#5fa8b5; color:white;'>Lo debe: ${esc(c.creado_por)}</span><br><button class="filtro-btn" style="background:#5ca891; color:white; margin-top:10px;" onclick="cambiarEstatusCupon('${esc(c.id)}', 'Cumplido')">¡Ya lo recibí! ✅</button>`; cont.appendChild(card); }); cont.appendChild(document.createElement("hr"));
           }
           if (misDeudas.length > 0) {
             let tituloDeuda = document.createElement("h3"); tituloDeuda.innerText = "¡Cuidado! Debes estos cupones 😱"; cont.appendChild(tituloDeuda);
-            misDeudas.forEach(c => { let card = document.createElement("div"); card.className = "mini-tarjeta"; card.style.border = "2px solid #ef5350"; card.innerHTML = `<h4 class='mini-titulo'>${esc(c.descripcion)}</h4><span class='mini-tag' style='background:#ef5350; color:white;'>Pendiente de dar a ${esc(c.para_quien)}</span>`; cont.appendChild(card); }); cont.appendChild(document.createElement("hr"));
+            misDeudas.forEach(c => { let card = document.createElement("div"); card.className = "mini-tarjeta"; card.style.border = "2px solid #d96b78"; card.innerHTML = `<h4 class='mini-titulo'>${esc(c.descripcion)}</h4><span class='mini-tag' style='background:#d96b78; color:white;'>Pendiente de dar a ${esc(c.para_quien)}</span>`; cont.appendChild(card); }); cont.appendChild(document.createElement("hr"));
           }
           disponibles.sort((a, b) => a.costo - b.costo); let ajenosDisponibles = disponibles.filter(c => String(c.creado_por).toLowerCase().trim() !== me);
           if (ajenosDisponibles.length > 0 && ajenosDisponibles[0].costo > monedas) {
-            let aviso = document.createElement("div"); aviso.style.backgroundColor = "#ffe0b2"; aviso.style.padding = "10px"; aviso.style.borderRadius = "10px"; aviso.style.marginBottom = "15px"; aviso.innerHTML = "<p style='margin:0; font-size:13px; color:#5d4037;'>No te alcanza todavía para ningún cupón :( ¡Sigue contestando trivias y jueguitos para conseguir monedas!</p>"; cont.appendChild(aviso);
+            let aviso = document.createElement("div"); aviso.style.backgroundColor = "#f8e5a8"; aviso.style.padding = "10px"; aviso.style.borderRadius = "10px"; aviso.style.marginBottom = "15px"; aviso.innerHTML = "<p style='margin:0; font-size:13px; color:#5a4318;'>No te alcanza todavía para ningún cupón :( ¡Sigue contestando trivias y jueguitos para conseguir monedas!</p>"; cont.appendChild(aviso);
           }
           if (disponibles.length === 0) { cont.innerHTML += "<p>No hay cupones en la tienda.</p>"; return; }
           disponibles.forEach(function(cupon) {
-            let card = document.createElement("div"); card.className = "mini-tarjeta"; let esMio = String(cupon.creado_por).toLowerCase().trim() === me; let colorTag = esMio ? "#e0e0e0" : "#81c784"; let textColor = esMio ? "#5d4037" : "white"; let creadorTag = esMio ? "Creado por ti" : "Ofrecido por " + cupon.creado_por;
-            let html = `<h4 class='mini-titulo'>${esc(cupon.descripcion)}</h4><span class='mini-tag' style='background:#ffd54f;'>Cuesta: ${esc(cupon.costo)} 🪙</span><span class='mini-tag' style='background:${colorTag}; color:${textColor};'>${esc(creadorTag)}</span>`;
-            if (!esMio) { if (monedas >= cupon.costo) { html += `<br><button class="filtro-btn" style="background:#ba68c8; color:white; margin-top:10px;" onclick="comprarCupon('${esc(cupon.id)}')">Comprar cupón 🛍️</button>`; } else { html += `<br><button class="filtro-btn" style="background:#bcaaa4; color:white; margin-top:10px;" disabled>Te faltan monedas</button>`; } }
+            let card = document.createElement("div"); card.className = "mini-tarjeta"; let esMio = String(cupon.creado_por).toLowerCase().trim() === me; let colorTag = esMio ? "#dce6f0" : "#5ca891"; let textColor = esMio ? "#2c3e50" : "white"; let creadorTag = esMio ? "Creado por ti" : "Ofrecido por " + cupon.creado_por;
+            let html = `<h4 class='mini-titulo'>${esc(cupon.descripcion)}</h4><span class='mini-tag' style='background:#f8e5a8; color:#6e450d;'>Cuesta: ${esc(cupon.costo)} 🪙</span><span class='mini-tag' style='background:${colorTag}; color:${textColor};'>${esc(creadorTag)}</span>`;
+            if (!esMio) { if (monedas >= cupon.costo) { html += `<br><button class="filtro-btn" style="background:#5072a7; color:white; margin-top:10px;" onclick="comprarCupon('${esc(cupon.id)}')">Comprar cupón 🛍️</button>`; } else { html += `<br><button class="filtro-btn" style="background:#a9b8c7; color:white; margin-top:10px;" disabled>Te faltan monedas</button>`; } }
             card.innerHTML = html; cont.appendChild(card);
           });
         }).obtenerCuponesBd();
       }).obtenerMonedas(me);
     }
     function comprarCupon(id) { var cu = bdCupones.find(function(x) { return x.id === id; }); if (!cu) return; var costo = cu.costo, desc = cu.descripcion;
-       mostrarModal("🛍️ Comprar Cupón", "¿Seguro que quieres gastar " + costo + " monedas en: " + desc + "?", "Sí, comprar", "#ba68c8", function() {
+       mostrarModal("🛍️ Comprar Cupón", "¿Seguro que quieres gastar " + costo + " monedas en: " + desc + "?", "Sí, comprar", "#5072a7", function() {
            mostrarNotificacion("Pagando cupón...", false);
            google.script.run.withSuccessHandler(function(res) { if(res.startsWith("ERROR")) mostrarNotificacion(res, true); else { mostrarNotificacion("¡Cupón comprado! 🎁"); abrirTiendaCupones(); } }).redimirCupon(id, Memoria.get('usuario_lovelink'), costo);
        });
     }
     function cambiarEstatusCupon(id, estatus) {
-       mostrarModal("✅ Confirmar entrega", "¿Confirman que este cupón ya fue entregado y disfrutado?", "Sí, ya quedó", "#81c784", function() {
+       mostrarModal("✅ Confirmar entrega", "¿Confirman que este cupón ya fue entregado y disfrutado?", "Sí, ya quedó", "#5ca891", function() {
            mostrarNotificacion("Actualizando...", false);
            google.script.run.withSuccessHandler(function(res) { mostrarNotificacion("¡Deuda saldada! ✅"); abrirTiendaCupones(); }).actualizarEstatusCupon(id, estatus);
        });
@@ -1017,9 +1009,9 @@
         filtrados.forEach(function(lugar) {
           let card = document.createElement("div"); card.className = "mini-tarjeta"; let estatusLimpio = (lugar.estatus || "").trim();
           card.onclick = function(e) { if(e.target.tagName !== 'BUTTON') abrirDetalleLugar(lugar.id); };
-          let html = `<div style="display:flex; justify-content:space-between; align-items:flex-start;"><div><h4 class='mini-titulo'>${esc(lugar.nombre)}</h4><span class='mini-tag'>${esc(lugar.categoria)}</span><span class='mini-tag' style='background:${estatusLimpio === "Visitado" ? "#81c784" : "#bcaaa4"}; color:white;'>${estatusLimpio}</span>`;
+          let html = `<div style="display:flex; justify-content:space-between; align-items:flex-start;"><div><h4 class='mini-titulo'>${esc(lugar.nombre)}</h4><span class='mini-tag'>${esc(lugar.categoria)}</span><span class='mini-tag' style='background:${estatusLimpio === "Visitado" ? "#5ca891" : "#93a7bd"}; color:white;'>${estatusLimpio}</span>`;
           if (estatusLimpio === "Visitado") { html += `<p style="margin-top:10px; margin-bottom:0; font-size:14px;">${esc(lugar.calificacion)}</p></div>`; if(safeUrl(lugar.foto)) { html += `<img src="${esc(safeUrl(lugar.foto))}" style="width:70px; height:70px; object-fit:cover; border-radius:10px; margin-left:10px;">`; } html += `</div>`; } 
-          else { html += `</div></div><br><button class="filtro-btn" style="background:#ffb74d; color:white; margin-top:10px;" onclick="event.stopPropagation(); abrirEvaluacionLugar('${esc(lugar.id)}')">¡Ya fuimos! ⭐</button>`; }
+          else { html += `</div></div><br><button class="filtro-btn" style="background:#e6b85c; color:white; margin-top:10px;" onclick="event.stopPropagation(); abrirEvaluacionLugar('${esc(lugar.id)}')">¡Ya fuimos! ⭐</button>`; }
           card.innerHTML = html; contenedor.appendChild(card);
         });
       }
@@ -1031,7 +1023,7 @@
       let img = document.getElementById('det-lugar-img'); let hint = document.getElementById('hint-foto');
       if(safeUrl(lugar.foto)) { img.src = safeUrl(lugar.foto); img.style.display = 'block'; hint.style.display = 'block'; } else { img.style.display = 'none'; hint.style.display = 'none'; }
       let historialLimpio = esc(lugar.resena ? lugar.resena : "Aún no hay reseñas registradas.");
-      historialLimpio = historialLimpio.replace(/\[FOTO:(.*?)\]/g, function(mm, u) { u = u.replace(/&amp;/g, '&'); if (!/^https:\/\/drive\.google\.com\/thumbnail\?id=[\w-]+/.test(u)) return ''; return '<br><img src="' + esc(u) + '" style="width:80px; height:80px; object-fit:cover; border-radius:10px; cursor:pointer; margin-top:5px; border:2px solid #f8bbd0;" onclick="abrirVisorImagen(this.src)">'; });
+      historialLimpio = historialLimpio.replace(/\[FOTO:(.*?)\]/g, function(mm, u) { u = u.replace(/&amp;/g, '&'); if (!/^https:\/\/drive\.google\.com\/thumbnail\?id=[\w-]+/.test(u)) return ''; return '<br><img src="' + esc(u) + '" style="width:80px; height:80px; object-fit:cover; border-radius:10px; cursor:pointer; margin-top:5px; border:2px solid #c7d9ec;" onclick="abrirVisorImagen(this.src)">'; });
       document.getElementById('det-lugar-historial').innerHTML = historialLimpio;
       document.getElementById('zona-nuevo-comentario').style.display = estatusLimpio === 'Visitado' ? 'block' : 'none'; document.getElementById('input-nuevo-comentario-lugar').value = ""; cambiarPantalla('pantalla-detalle-lugar');
     }
@@ -1145,14 +1137,14 @@
 
       paginaActual.forEach(p => {
         let card = document.createElement("div"); card.className = "mini-tarjeta";
-        card.innerHTML = `<h4 class="mini-titulo">${esc(p.pregunta)}</h4><span class="mini-tag" style="background:#e1bee7; color:#4a148c;">💬 Pregunta del Día</span><br><button class="filtro-btn" style="background:#81c784; color:white; margin-top:10px;" onclick="abrirRespuestaDiaria('${esc(p.id)}')">Responder ✍️</button>`;
+        card.innerHTML = `<h4 class="mini-titulo">${esc(p.pregunta)}</h4><span class="mini-tag" style="background:#dde4fa; color:#314280;">💬 Pregunta del Día</span><br><button class="filtro-btn" style="background:#5ca891; color:white; margin-top:10px;" onclick="abrirRespuestaDiaria('${esc(p.id)}')">Responder ✍️</button>`;
         cont.appendChild(card);
       });
 
       if (totalPaginas > 1) {
         pag.innerHTML = `
           <button class="filtro-btn" ${paginaPreguntasActual === 1 ? 'disabled style="opacity:0.4;"' : ''} onclick="cambiarPaginaPreguntas(-1)">⬅️ Anterior</button>
-          <span style="font-size:12px; font-weight:bold; color:#ec407a;">${paginaPreguntasActual} / ${totalPaginas}</span>
+          <span style="font-size:12px; font-weight:bold; color:#3b6ea5;">${paginaPreguntasActual} / ${totalPaginas}</span>
           <button class="filtro-btn" ${paginaPreguntasActual === totalPaginas ? 'disabled style="opacity:0.4;"' : ''} onclick="cambiarPaginaPreguntas(1)">Siguiente ➡️</button>
         `;
       }
@@ -1197,9 +1189,9 @@
           let miEval = soyUno ? p.eval_1 : p.eval_2;
           let fechaTexto = p.fecha ? new Date(p.fecha).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }) : "Fecha desconocida";
           let itemLista = document.createElement("div");
-          itemLista.style.cssText = "padding:10px; border-bottom:1px solid #f8bbd0; cursor:pointer; display:flex; justify-content:space-between; align-items:center;";
+          itemLista.style.cssText = "padding:10px; border-bottom:1px solid #c7d9ec; cursor:pointer; display:flex; justify-content:space-between; align-items:center;";
           itemLista.onclick = function() { abrirEvaluacion(p, fechaTexto); };
-          itemLista.innerHTML = `<div style="flex-grow: 1; overflow: hidden; margin-right: 10px;"><div style="font-size: 14px; color: #5d4037; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;">${esc(p.pregunta)}</div><div style="font-size: 11px; color: #ba68c8; margin-top: 3px;">📅 ${fechaTexto}</div></div><span style="font-size: 16px;" title="${miEval === "" ? 'Pendiente' : 'Evaluada'}">${miEval === "" ? "⏳" : "✅"}</span>`;
+          itemLista.innerHTML = `<div style="flex-grow: 1; overflow: hidden; margin-right: 10px;"><div style="font-size: 14px; color: #2c3e50; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;">${esc(p.pregunta)}</div><div style="font-size: 11px; color: #5072a7; margin-top: 3px;">📅 ${fechaTexto}</div></div><span style="font-size: 16px;" title="${miEval === "" ? 'Pendiente' : 'Evaluada'}">${miEval === "" ? "⏳" : "✅"}</span>`;
           cont.appendChild(itemLista);
         });
       }).obtenerPreguntasActivasBd();
@@ -1246,9 +1238,9 @@
         if (filtrada.length === 0) { contenedor.innerHTML = "<p>Aún no hay canciones dedicadas.</p>"; return; }
         filtrada.forEach(item => {
           let card = document.createElement("div"); card.className = "mini-tarjeta";
-          let html = `<h4 class="mini-titulo" style="color:#ce93d8;">${esc(item.titulo)}</h4><span class="mini-tag" style="background:#e0e0e0; color:#5d4037;">De: ${esc(item.dedicada_por)}</span>`;
-          if(item.mensaje) html += `<p style="font-size:12px; font-style:italic; color:#8d6e63; margin:10px 0;">"${esc(item.mensaje)}"</p>`;
-          if(safeUrl(item.link)) html += `<a href="${esc(safeUrl(item.link))}" target="_blank" rel="noopener noreferrer" class="btn-guardar" style="background-color:#ce93d8; display:block; text-align:center; text-decoration:none; margin-top:10px; padding:10px; font-size:14px;">▶️ Escuchar</a>`;
+          let html = `<h4 class="mini-titulo" style="color:#5072a7;">${esc(item.titulo)}</h4><span class="mini-tag" style="background:#dce6f0; color:#2c3e50;">De: ${esc(item.dedicada_por)}</span>`;
+          if(item.mensaje) html += `<p style="font-size:12px; font-style:italic; color:#647b91; margin:10px 0;">"${esc(item.mensaje)}"</p>`;
+          if(safeUrl(item.link)) html += `<a href="${esc(safeUrl(item.link))}" target="_blank" rel="noopener noreferrer" class="btn-guardar" style="background-color:#7e8ce0; display:block; text-align:center; text-decoration:none; margin-top:10px; padding:10px; font-size:14px;">▶️ Escuchar</a>`;
           card.innerHTML = html; contenedor.appendChild(card);
         });
       }).obtenerPlaylistBd();
